@@ -1,0 +1,26 @@
+# Boldfix Prerendered Static Hosting Rules for Plesk (Apache)
+Options -Indexes
+RewriteEngine On
+
+# Serve static site configuration JSON cleanly on pure static Plesk hosting
+RewriteRule ^api/public/site-data$ /site-data.json [L]
+
+# Return clean 404 for unmounted API endpoints instead of returning index.html
+RewriteRule ^api/ - [R=404,L]
+
+# Preserve existing files, prerendered route directories, assets, sitemap.xml, robots.txt, llms.txt
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Fallback any dynamic SPA routes (/portal, /login, /register, /admin) to root index.html
+RewriteRule ^ /index.html [L]
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|jpg|jpeg|png|webp|svg|woff2)$">
+    Header set Cache-Control "public, max-age=2592000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(html|xml|txt|json)$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+</IfModule>
