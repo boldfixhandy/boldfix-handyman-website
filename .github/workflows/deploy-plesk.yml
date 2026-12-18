@@ -1,0 +1,44 @@
+name: Build & Deploy Prerendered Site to Plesk
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck and run SEO/business logic tests
+        run: |
+          npm run lint
+          npx --yes tsx --test src/utils/seo.test.ts src/utils/boldfixLogic.test.ts
+
+      - name: Build & prerender static Plesk output
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://boldfix.et' }}
+        run: npm run build:plesk
+
+      - name: Sync prerendered dist/ to Plesk httpdocs via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.PLESK_FTP_SERVER }}
+          username: ${{ secrets.PLESK_FTP_USERNAME }}
+          password: ${{ secrets.PLESK_FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.PLESK_SERVER_DIR || '/httpdocs/' }}
+          protocol: ${{ vars.PLESK_FTP_PROTOCOL || 'ftps' }}
+          security: ${{ vars.PLESK_FTP_SECURITY || 'loose' }}
+          dangerous-clean-slate: false
