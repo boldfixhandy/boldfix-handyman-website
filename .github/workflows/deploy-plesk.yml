@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -37,29 +40,19 @@ jobs:
           name: plesk-dist
           path: dist/
 
-      - name: Check Plesk FTP secrets
-        id: check_ftp
+      - name: Publish prerendered dist/ to plesk-deploy branch
         env:
-          FTP_SERVER: ${{ secrets.PLESK_FTP_SERVER }}
-          FTP_USER: ${{ secrets.PLESK_FTP_USERNAME }}
-          FTP_PASS: ${{ secrets.PLESK_FTP_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -n "$FTP_SERVER" ] && [ -n "$FTP_USER" ] && [ -n "$FTP_PASS" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Plesk FTP secrets not configured yet. Add PLESK_FTP_SERVER, PLESK_FTP_USERNAME, and PLESK_FTP_PASSWORD in GitHub Settings > Secrets and variables > Actions."
-          fi
-
-      - name: Sync prerendered dist/ to Plesk httpdocs via FTPS
-        if: steps.check_ftp.outputs.ready == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.PLESK_FTP_SERVER }}
-          username: ${{ secrets.PLESK_FTP_USERNAME }}
-          password: ${{ secrets.PLESK_FTP_PASSWORD }}
-          local-dir: ./dist/
-          server-dir: ${{ vars.PLESK_SERVER_DIR || '/httpdocs/' }}
-          protocol: ${{ vars.PLESK_FTP_PROTOCOL || 'ftps' }}
-          security: ${{ vars.PLESK_FTP_SECURITY || 'loose' }}
-          dangerous-clean-slate: false
+          rm -rf /tmp/plesk-out
+          mkdir -p /tmp/plesk-out
+          cp -a dist/. /tmp/plesk-out/
+          rm -rf /tmp/plesk-out/.vite
+          cd /tmp/plesk-out
+          git init -b plesk-deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy prerendered site for Plesk (${GITHUB_SHA::7})"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin plesk-deploy
