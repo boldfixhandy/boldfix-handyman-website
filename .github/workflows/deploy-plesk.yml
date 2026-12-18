@@ -31,7 +31,28 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://boldfix.et' }}
         run: npm run build:plesk
 
+      - name: Upload built dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plesk-dist
+          path: dist/
+
+      - name: Check Plesk FTP secrets
+        id: check_ftp
+        env:
+          FTP_SERVER: ${{ secrets.PLESK_FTP_SERVER }}
+          FTP_USER: ${{ secrets.PLESK_FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.PLESK_FTP_PASSWORD }}
+        run: |
+          if [ -n "$FTP_SERVER" ] && [ -n "$FTP_USER" ] && [ -n "$FTP_PASS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Plesk FTP secrets not configured yet. Add PLESK_FTP_SERVER, PLESK_FTP_USERNAME, and PLESK_FTP_PASSWORD in GitHub Settings > Secrets and variables > Actions."
+          fi
+
       - name: Sync prerendered dist/ to Plesk httpdocs via FTPS
+        if: steps.check_ftp.outputs.ready == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.PLESK_FTP_SERVER }}

@@ -1,0 +1,6 @@
+{
+  "name": "Boldfix Handyman Service",
+  "description": "One trusted partner for everything your home needs in Ethiopia. Organized residential maintenance, repairs, and home care plans in Addis Ababa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

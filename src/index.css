@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Lora", "Noto Serif Ethiopic", "Noto Sans Ethiopic", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #F9F7F2;
+    color: #0F1B2D;
+    font-variant-ligatures: no-common-ligatures;
+  }
+
+  #boldfix-app {
+    font-family: var(--font-sans);
+    background-color: #F9F7F2;
+    color: #0F1B2D;
+    font-variant-ligatures: no-common-ligatures;
+  }
+
+  h1, h2, h3.font-serif {
+    text-wrap: balance;
+    font-variant-ligatures: no-common-ligatures;
+  }
+}
+
+body.admin-bar .boldfix-sticky-header {
+  top: 32px;
+}
+
+@media (max-width: 782px) {
+  body.admin-bar .boldfix-sticky-header {
+    top: 46px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes boldfix-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-boldfix-marquee {
+  animation: boldfix-marquee 42s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-boldfix-marquee {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
