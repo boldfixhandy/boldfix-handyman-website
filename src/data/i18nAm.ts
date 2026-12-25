@@ -133,7 +133,7 @@ export const AM_TRANSLATIONS: SiteTranslations = {
           subtitle: 'ቀጥታ የቦልድፊክስ የሙያ ዘርፍ',
           bio: 'ለአዲስ አበባ አፓርታማዎች እና ቪላዎች በጠንካራ የእንጨት በሮች፣ ቁልፍ ማስተካከል፣ መደርደሪያ እና የካቢኔት ስራ ላይ ያተኮረ።',
           skills: ['በር እና ቁልፍ', 'የካቢኔት ማጠፊያ', 'ልዩ መደርደሪያ', 'የቤት ዕቃ መገጣጠም'],
-          photoUrl: '',
+          photoUrl: '/src/assets/images/boldfix_carpentry_enhanced_1797455523228.jpg',
           status: 'የተረጋገጡ ባለሙያዎች በአስተዳደር ይታተማሉ',
         },
         {
@@ -142,7 +142,7 @@ export const AM_TRANSLATIONS: SiteTranslations = {
           subtitle: 'ቀጥታ የቦልድፊክስ የሙያ ዘርፍ',
           bio: 'ንጹህ የመብራት ገጠማ፣ የግድግዳ ሶኬቶች፣ የቮልቴጅ መከላከያ፣ የቲቪ መስቀል እና ዘመናዊ የቤት መሳሪያዎች ገጠማ።',
           skills: ['መብራት እና ሻንደሊየር', 'ስዊች እና ሶኬት', 'ቲቪ እና ገመድ ሽፋን', 'ስማርት ቁልፍ እና ዋይፋይ'],
-          photoUrl: '',
+          photoUrl: '/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg',
           status: 'የተረጋገጡ ባለሙያዎች በአስተዳደር ይታተማሉ',
         },
         {
@@ -151,7 +151,7 @@ export const AM_TRANSLATIONS: SiteTranslations = {
           subtitle: 'የመኖሪያ እና የቢሮ ቡድኖች',
           bio: 'የግድግዳ ፑቲ ልስን፣ የቢሮ ቀለም እድሳት፣ የእንጨት ፓነል ገጠማ እና ለድርጅቶችና ክሊኒኮች ንጹህ የጥገና ስራ የሚያከናውኑ ባለሙያዎች።',
           skills: ['ፑቲ እና ማለስለስ', 'የውስጥ ቀለም', 'የእንጨት ፓነል', 'የድርጅቶችና ቢሮ ጥገና'],
-          photoUrl: '',
+          photoUrl: '/src/assets/images/office_painting_team_1797489565317.jpg',
           status: 'የተረጋገጡ ባለሙያዎች በአስተዳደር ይታተማሉ',
         },
         {

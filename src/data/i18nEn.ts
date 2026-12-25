@@ -562,7 +562,7 @@ export const EN_TRANSLATIONS: SiteTranslations = {
           subtitle: 'Direct Boldfix Craft Discipline',
           bio: 'Focused on solid timber doors, lock alignment, custom shelving, cabinet hardware, and interior finish carpentry for Addis Ababa apartments and villas.',
           skills: ['Door planing & locks', 'Cabinet hinges', 'Custom shelving', 'Furniture assembly'],
-          photoUrl: '',
+          photoUrl: '/src/assets/images/boldfix_carpentry_enhanced_1797455523228.jpg',
           status: 'Admin-published staff roster ready',
         },
         {
@@ -571,7 +571,7 @@ export const EN_TRANSLATIONS: SiteTranslations = {
           subtitle: 'Direct Boldfix Craft Discipline',
           bio: 'Dedicated to clean light fixture mounting, grounded wall outlets, voltage protection checks, TV mounting, and residential smart-home installations.',
           skills: ['Lighting & pendants', 'Switches & sockets', 'TV & cord concealment', 'Smart locks & Wi-Fi'],
-          photoUrl: '',
+          photoUrl: '/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg',
           status: 'Admin-published staff roster ready',
         },
         {
@@ -580,7 +580,7 @@ export const EN_TRANSLATIONS: SiteTranslations = {
           subtitle: 'Residential & Commercial Teams',
           bio: 'Experienced interior painters and finishing specialists executing wall puttying, office repainting, fluted timber cladding, and tidy NGO and clinic upkeep.',
           skills: ['Wall puttying & sanding', 'Interior repainting', 'Fluted wood cladding', 'NGO & office care'],
-          photoUrl: '',
+          photoUrl: '/src/assets/images/office_painting_team_1797489565317.jpg',
           status: 'Admin-published staff roster ready',
         },
         {

@@ -133,6 +133,51 @@ export const DEFAULT_PROJECT_SHOWCASES: ProjectShowcaseItem[] = [
     afterImageUrl: '/assets/aistudio/photo_16_2026-12-17_00-04-15_bcebe58a.jpg',
     completionDate: '',
   },
+  {
+    id: 'fluted-feature-wall-addis',
+    titleEn: 'Fluted Timber Feature Wall Installation',
+    titleAm: 'የእንጨት ፍሉትድ ፓነል ግድግዳ ገጠማ',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    serviceCategory: 'Carpentry & Woodwork',
+    summaryEn:
+      'Wall framing preparation followed by precision-fitted fluted timber panel finishing and edge trimming.',
+    summaryAm:
+      'የግድግዳ ፍሬም ዝግጅትና በልኬት የተገጠመ የእንጨት ፍሉትድ ፓነል ማጠናቀቂያ ስራ።',
+    beforeImageUrl: '/src/assets/images/fluted_wall_framing_1797489589938.jpg',
+    afterImageUrl: '/src/assets/images/fluted_wall_finished_1797489593513.jpg',
+    completionDate: '',
+  },
+  {
+    id: 'office-wall-repaint-addis',
+    titleEn: 'Office Wall Putty & Interior Repainting',
+    titleAm: 'የቢሮ ግድግዳ ፑቲ እና የውስጥ ቀለም እድሳት',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    serviceCategory: 'Painting & Finishing',
+    summaryEn:
+      'Full putty skimming and sanding preparation followed by smooth interior wall repainting by our finishing crew.',
+    summaryAm:
+      'ሙሉ የፑቲ ዝግጅትና ማለስለስ ተከትሎ በቡድናችን የተሰራ ለስላሳ የውስጥ ቀለም እድሳት።',
+    beforeImageUrl: '/src/assets/images/office_wall_putty_1797489563603.jpg',
+    afterImageUrl: '/src/assets/images/office_painting_team_1797489565317.jpg',
+    completionDate: '',
+  },
+  {
+    id: 'commercial-painting-addis',
+    titleEn: 'Commercial Office Wall Preparation & Finish',
+    titleAm: 'የድርጅት ቢሮ ግድግዳ ዝግጅት እና ቀለም ማጠናቀቂያ',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    serviceCategory: 'Commercial & Office Maintenance',
+    summaryEn:
+      'Surface patching and skim-coat preparation completed before clean interior repainting for an institutional workspace.',
+    summaryAm:
+      'ለተቋም ቢሮ የተሰራ የግድግዳ ማስተካከያ፣ ፑቲ ዝግጅት እና ንጹህ የውስጥ ቀለም ማጠናቀቂያ።',
+    beforeImageUrl: '/src/assets/images/wall_putty_skimming_1797490303670.jpg',
+    afterImageUrl: '/src/assets/images/mercy_corps_paint_1797489564737.jpg',
+    completionDate: '',
+  },
 ];
 
 export const DEFAULT_MEMBERSHIP_PLANS: MembershipPlanConfig[] = [

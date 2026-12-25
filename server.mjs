@@ -108,6 +108,45 @@ var DEFAULT_PROJECT_SHOWCASES = [
     beforeImageUrl: "/assets/aistudio/photo_17_2026-12-17_00-04-15_0033fd1c.jpg",
     afterImageUrl: "/assets/aistudio/photo_16_2026-12-17_00-04-15_bcebe58a.jpg",
     completionDate: ""
+  },
+  {
+    id: "fluted-feature-wall-addis",
+    titleEn: "Fluted Timber Feature Wall Installation",
+    titleAm: "\u12E8\u12A5\u1295\u1328\u1275 \u134D\u1209\u1275\u12F5 \u1353\u1290\u120D \u130D\u12F5\u130D\u12F3 \u1308\u1320\u121B",
+    neighborhood: "Addis Ababa",
+    city: "Addis Ababa",
+    serviceCategory: "Carpentry & Woodwork",
+    summaryEn: "Wall framing preparation followed by precision-fitted fluted timber panel finishing and edge trimming.",
+    summaryAm: "\u12E8\u130D\u12F5\u130D\u12F3 \u134D\u122C\u121D \u12DD\u130D\u1305\u1275\u1293 \u1260\u120D\u12AC\u1275 \u12E8\u1270\u1308\u1320\u1218 \u12E8\u12A5\u1295\u1328\u1275 \u134D\u1209\u1275\u12F5 \u1353\u1290\u120D \u121B\u1320\u1293\u1240\u1242\u12EB \u1235\u122B\u1362",
+    beforeImageUrl: "/src/assets/images/fluted_wall_framing_1797489589938.jpg",
+    afterImageUrl: "/src/assets/images/fluted_wall_finished_1797489593513.jpg",
+    completionDate: ""
+  },
+  {
+    id: "office-wall-repaint-addis",
+    titleEn: "Office Wall Putty & Interior Repainting",
+    titleAm: "\u12E8\u1262\u122E \u130D\u12F5\u130D\u12F3 \u1351\u1272 \u12A5\u1293 \u12E8\u12CD\u1235\u1325 \u1240\u1208\u121D \u12A5\u12F5\u1233\u1275",
+    neighborhood: "Addis Ababa",
+    city: "Addis Ababa",
+    serviceCategory: "Painting & Finishing",
+    summaryEn: "Full putty skimming and sanding preparation followed by smooth interior wall repainting by our finishing crew.",
+    summaryAm: "\u1219\u1209 \u12E8\u1351\u1272 \u12DD\u130D\u1305\u1275\u1293 \u121B\u1208\u1235\u1208\u1235 \u1270\u12A8\u1275\u120E \u1260\u1261\u12F5\u1293\u127D\u1295 \u12E8\u1270\u1230\u122B \u1208\u1235\u120B\u1233 \u12E8\u12CD\u1235\u1325 \u1240\u1208\u121D \u12A5\u12F5\u1233\u1275\u1362",
+    beforeImageUrl: "/src/assets/images/office_wall_putty_1797489563603.jpg",
+    afterImageUrl: "/src/assets/images/office_painting_team_1797489565317.jpg",
+    completionDate: ""
+  },
+  {
+    id: "commercial-painting-addis",
+    titleEn: "Commercial Office Wall Preparation & Finish",
+    titleAm: "\u12E8\u12F5\u122D\u1305\u1275 \u1262\u122E \u130D\u12F5\u130D\u12F3 \u12DD\u130D\u1305\u1275 \u12A5\u1293 \u1240\u1208\u121D \u121B\u1320\u1293\u1240\u1242\u12EB",
+    neighborhood: "Addis Ababa",
+    city: "Addis Ababa",
+    serviceCategory: "Commercial & Office Maintenance",
+    summaryEn: "Surface patching and skim-coat preparation completed before clean interior repainting for an institutional workspace.",
+    summaryAm: "\u1208\u1270\u124B\u121D \u1262\u122E \u12E8\u1270\u1230\u122B \u12E8\u130D\u12F5\u130D\u12F3 \u121B\u1235\u1270\u12AB\u12A8\u12EB\u1363 \u1351\u1272 \u12DD\u130D\u1305\u1275 \u12A5\u1293 \u1295\u1339\u1205 \u12E8\u12CD\u1235\u1325 \u1240\u1208\u121D \u121B\u1320\u1293\u1240\u1242\u12EB\u1362",
+    beforeImageUrl: "/src/assets/images/wall_putty_skimming_1797490303670.jpg",
+    afterImageUrl: "/src/assets/images/mercy_corps_paint_1797489564737.jpg",
+    completionDate: ""
   }
 ];
 var DEFAULT_MEMBERSHIP_PLANS = [
@@ -480,7 +519,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Reliable residential plumbing maintenance for Addis Ababa apartments and villas. From dripping kitchen mixers and running toilet flush valves to water tank float switches and sink trap seals, Boldfix handles everyday plumbing upkeep cleanly.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix technicians",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/boldfix_shower_cabin_enhanced_1797455525144.jpg",
     examples: [
       "Kitchen and bathroom faucet replacement",
       "Toilet flush mechanism & fill valve repair",
@@ -526,7 +565,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Safe, tidy residential electrical upkeep tailored to Ethiopian home wiring standards. We replace worn sockets, hang pendant and chandelier lighting, install voltage protectors, and troubleshoot tripped room breakers.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix (high-voltage panels via licensed partners)",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg",
     examples: [
       "Pendant, chandelier, and wall sconce installation",
       "Wall switch and grounded socket replacement",
@@ -568,7 +607,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Crisp, clean interior painting and surface finishing that respects your furniture and floors. Whether refreshing a living room, touching up scuff marks after a move, or re-varnishing timber trim, we deliver even coats with clean edges.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix technicians",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/office_painting_team_1797489565317.jpg",
     examples: [
       "Single room or accent wall repainting",
       "Move-in and end-of-tenancy paint touch-ups",
@@ -608,7 +647,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Thoughtful residential carpentry crafted for the Ethiopian home\u2014fixing sticking wardrobe tracks, reinforcing kitchen cabinet carcasses, fitting custom wooden shelving, and restoring solid timber pieces.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix technicians",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/boldfix_carpentry_enhanced_1797455523228.jpg",
     examples: [
       "Kitchen cabinet soft-close hinge upgrades",
       "Built-in closet rod and shelf additions",
@@ -728,7 +767,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Ethiopian homes combine masonry plaster, gypsum board partitions, and painted stucco. We repair hairline settlement cracks, patch holes left by old AC brackets or anchors, and sand surfaces smooth ready for seamless paint.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix technicians",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/fluted_wall_framing_1797489589938.jpg",
     examples: [
       "Doorknob impact hole and gypsum board patching",
       "Settlement crack routing and flexible filling",
@@ -767,7 +806,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Mount screens, artwork, and shelving level on the first try. We use deep masonry anchors for concrete and hollow block walls, conceal messy HDMI and power cords neatly, and space gallery frames with precision.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix technicians",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/tv_mounting_finished_1797490301860.jpg",
     examples: [
       "Fixed, tilt, and full-motion TV bracket mounting",
       "Paintable cord-concealment raceways",
@@ -807,7 +846,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Keep the highest-traffic rooms in your home fresh, dry, and hygienic. Boldfix handles bathroom resealing, cabinet alignment, towel rail mounting, shower door rollers, and kitchen sink fittings.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix technicians",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/boldfix_kitchen_hood_enhanced_1797455523829.jpg",
     examples: [
       "Mold-resistant silicone resealing around tubs and sinks",
       "Shower glass door rollers and magnetic strip replacement",
@@ -886,7 +925,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Modernize your Addis Ababa home with cleanly installed connected devices. We mount outdoor cameras cleanly, configure smart doorbells, install smart switches with neutral-wire checks, and neatly route mesh Wi-Fi nodes.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix (enterprise networks via specialist partners)",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/boldfix_smartlock_enhanced_1797455524167.jpg",
     examples: [
       "Smart video doorbell and chime setup",
       "Outdoor Wi-Fi security camera mounting",
@@ -925,7 +964,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Beyond quick fixes, Boldfix coordinates multi-trade residential upgrades\u2014from transforming a spare room into a quiet home office to refreshing guest bathrooms and outdoor veranda seating areas.",
     executionScope: "partner_coordinated",
     executionScopeLabel: "Managed by Boldfix with specialist trade partners where required",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/fluted_wall_finished_1797489593513.jpg",
     examples: [
       "Home office built-in desk, lighting, and cable routing",
       "Veranda shade, outdoor lighting, and seating refresh",
@@ -963,7 +1002,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Prevent costly water damage and sudden breakdowns before they happen. Boldfix\u2019s preventive checklists prepare your home for Addis Ababa\u2019s rainy Kiremt season and keep plumbing, electrical, and carpentry hardware working smoothly year-round.",
     executionScope: "direct",
     executionScopeLabel: "Performed directly by Boldfix technicians",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/wall_putty_skimming_1797490303670.jpg",
     examples: [
       "Pre-rainy-season gutter clearing and window seal inspection",
       "Water pump, tank float valve, and filter housing check",
@@ -1001,7 +1040,7 @@ var SERVICE_CATEGORIES = [
     fullDescription: "Keep your workspace presentable, safe, and uninterrupted. Boldfix supports offices, NGOs, clinics, and hospitality spaces with scheduled maintenance, lighting updates, furniture repairs, and documented invoicing.",
     executionScope: "partner_coordinated",
     executionScopeLabel: "Direct handyman upkeep + licensed partner coordination for specialized systems",
-    imageUrl: "",
+    imageUrl: "/src/assets/images/mercy_corps_paint_1797489564737.jpg",
     examples: [
       "Workstation assembly, monitor arms, and cable routing",
       "Office door closers, access locks, and glass partitions",
@@ -2298,6 +2337,8 @@ function buildHeaders(serviceRoleKey, extra) {
     apikey: serviceRoleKey,
     Authorization: `Bearer ${serviceRoleKey}`,
     "Content-Type": "application/json",
+    "Accept-Profile": "public",
+    "Content-Profile": "public",
     ...extra
   };
 }

@@ -13,7 +13,22 @@ interface SafeImageProps {
   sizes?: string;
 }
 
-const WEBP_800_IMAGES = new Set(['tv_bracket_clean']);
+const WEBP_800_IMAGES = new Set([
+  'tv_bracket_clean',
+  'boldfix_carpentry_enhanced_1797455523228',
+  'boldfix_hero_enhanced_1797455522375',
+  'boldfix_kitchen_hood_enhanced_1797455523829',
+  'boldfix_shower_cabin_enhanced_1797455525144',
+  'boldfix_smartlock_enhanced_1797455524167',
+  'boldfix_solar_electrical_enhanced_1797455525828',
+  'fluted_wall_finished_1797489593513',
+  'fluted_wall_framing_1797489589938',
+  'mercy_corps_paint_1797489564737',
+  'office_painting_team_1797489565317',
+  'office_wall_putty_1797489563603',
+  'tv_mounting_finished_1797490301860',
+  'wall_putty_skimming_1797490303670',
+]);
 
 const CONVERTED_LOCAL_BASES = new Map<string, { fullWidth: number; has800: boolean }>([
   ...Array.from(WEBP_800_IMAGES).map((name): [string, { fullWidth: number; has800: boolean }] => [
