@@ -71,7 +71,11 @@ async function main() {
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(siteUrl, routes), 'utf-8');
   fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), buildLlmsTxt(siteUrl), 'utf-8');
   fs.writeFileSync(path.join(DIST_DIR, 'site-data.json'), buildStaticSiteDataJson(), 'utf-8');
-  fs.writeFileSync(path.join(DIST_DIR, '.htaccess'), buildPleskHtaccess(), 'utf-8');
+  fs.writeFileSync(
+    path.join(DIST_DIR, '.htaccess'),
+    buildPleskHtaccess({ nodeBackend: process.env['PLESK_NODE_BACKEND'] === 'true' }),
+    'utf-8',
+  );
 
   console.log(
     `Prerendered ${routes.length} static SEO/GEO routes (EN + AM) + 200.html, 404.html, sitemap.xml, robots.txt, llms.txt, site-data.json, and Plesk .htaccess in ${DIST_DIR}`,

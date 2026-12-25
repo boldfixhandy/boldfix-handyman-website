@@ -714,7 +714,10 @@ export function buildStaticSiteDataJson(): string {
   );
 }
 
-export function buildPleskHtaccess(): string {
+export function buildPleskHtaccess(options: { nodeBackend?: boolean } = {}): string {
+  const apiRule = options.nodeBackend
+    ? `# Allow Node.js (app.js / server.ts) to handle /api/* requests`
+    : `# Return real 404 for unmounted API endpoints instead of returning HTML\nRewriteRule ^api/ - [R=404,L]`;
   return `# Boldfix Prerendered Static Hosting Rules for Plesk (Apache)
 Options -Indexes
 RewriteEngine On
@@ -725,11 +728,10 @@ RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\\.boldfix\\.et$ [NC]
 RewriteRule ^ https://boldfix.et%{REQUEST_URI} [R=301,L]
 
-# Serve static site configuration JSON on pure static Plesk hosting
+# Serve static site configuration JSON quickly on Plesk
 RewriteRule ^api/public/site-data/?$ /site-data.json [L]
 
-# Return real 404 for unmounted API endpoints instead of returning HTML
-RewriteRule ^api/ - [R=404,L]
+${apiRule}
 
 # Enforce trailing slash on prerendered route directories (except files with extensions)
 RewriteCond %{REQUEST_FILENAME} !-f

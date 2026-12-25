@@ -27,11 +27,12 @@ jobs:
       - name: Typecheck and run SEO/business logic tests
         run: |
           npm run lint
-          npx --yes tsx --test src/utils/seo.test.ts src/utils/boldfixLogic.test.ts src/utils/wpRuntime.test.ts
+          npx --yes tsx --test src/utils/seo.test.ts src/utils/boldfixLogic.test.ts src/utils/wpRuntime.test.ts src/utils/rateLimit.test.ts src/lib/supabaseOps.test.ts
 
       - name: Build & prerender static Plesk output
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://boldfix.et' }}
+          PLESK_NODE_BACKEND: 'true'
         run: npm run build:plesk
 
       - name: Upload built dist artifact

@@ -7,6 +7,7 @@ import {
   buildLlmsTxt,
   buildRobotsTxt,
   buildSitemapXml,
+  buildStaticSiteDataJson,
   getAllPrerenderRoutes,
 } from './src/utils/seo.ts';
 import {
@@ -83,6 +84,10 @@ async function startServer() {
 
   // Public site configuration, membership plans, areas, published staff & reviews
   app.get('/api/public/site-data', async (_req, res) => {
+    if (!(process.env['SQL_HOST'] || '').trim()) {
+      res.type('application/json').send(buildStaticSiteDataJson());
+      return;
+    }
     try {
       const data = await getPublicSiteData();
       res.json(data);
@@ -733,7 +738,13 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const localDistDir = path.resolve(__dirname, 'dist');
+    const siblingHttpdocsDir = path.resolve(__dirname, '../httpdocs');
+    const distDir = (process.env['STATIC_DIR'] || '').trim()
+      ? path.resolve(process.env['STATIC_DIR']!)
+      : fs.existsSync(localDistDir)
+        ? localDistDir
+        : siblingHttpdocsDir;
     app.use(express.static(distDir));
     app.get('*', (req, res) => {
       const reqPath = req.path.replace(/\/+$/, '') || '/';
