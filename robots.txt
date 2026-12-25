@@ -1,0 +1,42 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /portal
+Disallow: /admin
+Disallow: /api/
+
+# Generative AI Search Crawlers (GEO)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /portal
+Disallow: /admin
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /portal
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /portal
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /portal
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://boldfix.et/sitemap.xml
