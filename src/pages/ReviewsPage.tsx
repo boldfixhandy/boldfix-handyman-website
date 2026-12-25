@@ -2,9 +2,10 @@ import { ExternalLink, ShieldCheck, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { ProjectShowcaseSection } from '../components/ProjectShowcaseSection.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
+import { AppLink } from '../components/AppLink.tsx';
 
 export function ReviewsPage() {
-  const { navigate, siteData, isAdmin, t } = useApp();
+  const { siteData, isAdmin, language, t } = useApp();
   const { reviews, business } = siteData;
 
   return (
@@ -75,21 +76,38 @@ export function ReviewsPage() {
                   />
                 )}
                 <div
-                  className="flex items-center gap-1 text-[#B45309]"
+                  className="flex items-center gap-1"
                   aria-label={`${rev.rating} / 5`}
                 >
-                  {Array.from({ length: rev.rating }).map((_, idx) => (
-                    <Star key={idx} className="w-4 h-4 fill-current" aria-hidden="true" />
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <Star
+                      key={idx}
+                      className={`w-4 h-4 ${
+                        idx < rev.rating ? 'text-[#B45309] fill-current' : 'text-[#0F1B2D]/20'
+                      }`}
+                      aria-hidden="true"
+                    />
                   ))}
                 </div>
-                <p className="text-sm sm:text-base text-[#0F1B2D]/85 leading-relaxed">
-                  &ldquo;{rev.content}&rdquo;
-                </p>
+                {rev.content.trim() ? (
+                  <p className="text-sm sm:text-base text-[#0F1B2D]/85 leading-relaxed">
+                    &ldquo;{rev.content}&rdquo;
+                  </p>
+                ) : (
+                  <p className="text-sm italic text-[#0F1B2D]/60 leading-relaxed">
+                    {language === 'am'
+                      ? `በGoogle ላይ ${rev.rating}/5 ኮከብ ደረጃ ተሰጥቷል።`
+                      : `Rated ${rev.rating} out of 5 stars on Google.`}
+                  </p>
+                )}
               </div>
               <div className="pt-4 border-t border-[#0F1B2D]/10 text-xs text-[#0F1B2D]/70 space-y-1">
                 <p className="font-semibold text-[#0F1B2D]">{rev.customerName}</p>
                 <p>
-                  {rev.neighborhood}, {rev.city} · {rev.serviceCategory}
+                  {rev.neighborhood && rev.neighborhood !== rev.city
+                    ? `${rev.neighborhood}, ${rev.city}`
+                    : rev.city}{' '}
+                  · {rev.serviceCategory}
                 </p>
                 {rev.isVerified && (
                   <p className="inline-flex items-center gap-1 text-[#0B1F3A] font-medium">
@@ -109,21 +127,21 @@ export function ReviewsPage() {
             {t.reviewsPage.emptyBody}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => navigate('/book', { serviceType: 'assessment' })}
+            <AppLink
+              to="/book/"
+              prefill={{ serviceType: 'assessment' }}
               className="px-6 py-3 rounded-full bg-[#0B1F3A] text-white text-sm font-semibold"
             >
               {t.reviewsPage.bookBtn}
-            </button>
+            </AppLink>
             {isAdmin && (
-              <button
-                type="button"
-                onClick={() => navigate('/admin')}
+              <AppLink
+                to="/admin/"
+                preserveLang={false}
                 className="px-6 py-3 rounded-full border border-[#0B1F3A]/25 text-sm font-semibold text-[#0B1F3A]"
               >
                 {t.reviewsPage.adminBtn}
-              </button>
+              </AppLink>
             )}
           </div>
         </div>

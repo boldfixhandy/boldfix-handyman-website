@@ -10,15 +10,14 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
-import { MEMBERSHIP_PLANS_AM } from '../data/defaultSiteConfig.ts';
 import { SERVICE_CATEGORIES } from '../data/servicesCatalog.ts';
-import { authFetch } from '../lib/firebase.ts';
 import {
   buildWhatsAppUrl,
   validateBookingStep1,
   validateBookingStep2,
 } from '../utils/boldfixLogic.ts';
 import { getWpHeaders, resolveApiUrl } from '../utils/wpRuntime.ts';
+import { AppLink } from '../components/AppLink.tsx';
 
 interface SelectedServiceItem {
   categorySlug: string;
@@ -54,7 +53,7 @@ async function compressImageFile(file: File): Promise<string> {
 }
 
 export function BookPage() {
-  const { navigate, siteData, bookingPrefill, clearBookingPrefill, authUser, language, t } =
+  const { navigate, siteData, bookingPrefill, clearBookingPrefill, authUser, language, t, amLocale } =
     useApp();
   const { serviceAreas, membershipPlans, business } = siteData;
 
@@ -85,6 +84,7 @@ export function BookPage() {
     membershipPlans[1]?.name || 'Complete Home Care',
   );
 
+  const [website, setWebsite] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -120,9 +120,9 @@ export function BookPage() {
   };
 
   const getPlanDisplayName = (canonicalName: string) => {
-    if (language !== 'am') return canonicalName;
+    if (language !== 'am' || !amLocale) return canonicalName;
     const found = membershipPlans.find((p) => p.name === canonicalName);
-    return found ? MEMBERSHIP_PLANS_AM[found.id]?.name || canonicalName : canonicalName;
+    return found ? amLocale.plansAm[found.id]?.name || canonicalName : canonicalName;
   };
 
   const toggleService = (slug: string, title: string) => {
@@ -209,25 +209,30 @@ export function BookPage() {
         preferredTime,
         notes,
         photos,
+        website,
       };
 
-      const res = authUser
-        ? await authFetch('/api/enquiries', {
-            method: 'POST',
-            body: JSON.stringify(payload),
-          })
-        : await fetch(resolveApiUrl('/api/enquiries'), {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              ...getWpHeaders(),
-            },
-            body: JSON.stringify(payload),
-          });
+      let res: Response;
+      if (authUser) {
+        const { authFetch } = await import('../lib/firebase.ts');
+        res = await authFetch('/api/enquiries', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      } else {
+        res = await fetch(resolveApiUrl('/api/enquiries'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...getWpHeaders(),
+          },
+          body: JSON.stringify(payload),
+        });
+      }
 
       const rawText = await res.text();
       let json: {
-        enquiry?: { referenceCode: string };
+        enquiry?: { referenceCode?: string };
         error?: string;
         fields?: Record<string, string>;
       } = {};
@@ -236,7 +241,7 @@ export function BookPage() {
       } catch {
         // Non-JSON response (e.g. static hosting without /api backend)
       }
-      if (!res.ok) {
+      if (!res.ok || !json.enquiry?.referenceCode) {
         if (json.fields) setErrors(json.fields);
         setSubmitError(
           json.error ||
@@ -246,7 +251,7 @@ export function BookPage() {
         );
         return;
       }
-      setSubmittedRef(json.enquiry?.referenceCode || 'BFX-RECEIVED');
+      setSubmittedRef(json.enquiry.referenceCode);
       setStep(5);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
@@ -305,9 +310,50 @@ export function BookPage() {
       {submitError && (
         <div
           role="alert"
-          className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800"
+          className="rounded-xl bg-red-50 border border-red-200 px-4 py-3.5 text-sm text-red-900 space-y-3"
         >
-          {submitError}
+          <p>{submitError}</p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B1F3A] text-white text-xs font-semibold hover:bg-[#15325B]"
+              >
+                <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t.bookPage.sendWhatsapp}</span>
+              </a>
+            )}
+            <a
+              href={`tel:${business.whatsappNumber}`}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#0B1F3A]/25 text-[#0B1F3A] text-xs font-semibold hover:bg-[#F9F7F2]"
+            >
+              <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                {t.bookPage.callPhone} {business.phoneDisplay}
+              </span>
+            </a>
+          </div>
+        </div>
+      )}
+
+      {/* Hidden honeypot field for automated bot detection */}
+      {step <= 4 && (
+        <div
+          aria-hidden="true"
+          className="absolute -left-[9999px] h-px w-px overflow-hidden"
+        >
+          <label htmlFor="bk-website">Website</label>
+          <input
+            id="bk-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
         </div>
       )}
 
@@ -744,7 +790,9 @@ export function BookPage() {
               >
                 {membershipPlans.map((p) => (
                   <option key={p.id} value={p.name}>
-                    {language === 'am' ? MEMBERSHIP_PLANS_AM[p.id]?.name || p.name : p.name}
+                    {language === 'am' && amLocale
+                      ? amLocale.plansAm[p.id]?.name || p.name
+                      : p.name}
                   </option>
                 ))}
               </select>
@@ -890,20 +938,19 @@ export function BookPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
-            <button
-              type="button"
-              onClick={() => navigate(authUser ? '/portal' : '/login')}
+            <AppLink
+              to={authUser ? '/portal/' : '/login/'}
+              preserveLang={false}
               className="font-semibold text-[#0B1F3A] hover:underline"
             >
               {authUser ? t.bookPage.trackPortal : t.bookPage.signinTrack}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
+            </AppLink>
+            <AppLink
+              to="/"
               className="text-[#0F1B2D]/70 hover:text-[#0F1B2D]"
             >
               {t.bookPage.returnHome}
-            </button>
+            </AppLink>
           </div>
         </div>
       )}

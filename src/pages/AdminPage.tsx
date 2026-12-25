@@ -97,7 +97,7 @@ export function AdminPage() {
     experienceLabel: '',
     skillsText: '',
     bio: '',
-    photoUrl: '/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg',
+    photoUrl: '',
   });
 
   const [newReview, setNewReview] = useState({
@@ -247,7 +247,7 @@ export function AdminPage() {
       experienceLabel: '',
       skillsText: '',
       bio: '',
-      photoUrl: '/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg',
+      photoUrl: '',
     });
     await refreshSiteData();
     setNotice('Verified technician profile published.');

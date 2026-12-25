@@ -1,21 +1,25 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth, authFetch } from '../lib/firebase.ts';
+import type { User } from 'firebase/auth';
 import {
   DEFAULT_BUSINESS_CONFIG,
   DEFAULT_FAQS,
   DEFAULT_MEMBERSHIP_PLANS,
   DEFAULT_PROJECT_SHOWCASES,
+  DEFAULT_REVIEWS,
   DEFAULT_SERVICE_AREAS,
   type SiteBusinessConfig,
 } from '../data/defaultSiteConfig.ts';
-import { TRANSLATIONS, type LanguageCode } from '../data/i18n.ts';
+import {
+  EN_TRANSLATIONS,
+  type LanguageCode,
+  type SiteTranslations,
+} from '../data/i18nEn.ts';
+import type { AmharicLocaleBundle } from '../data/amharicLocale.ts';
 import type {
   MembershipPlanConfig,
   ProjectShowcaseItem,
   ServiceAreaCity,
 } from '../utils/boldfixLogic.ts';
-import { buildRouteJsonLdList, getRouteSeoMeta } from '../utils/seo.ts';
 import {
   formatBrowserUrl,
   getInitialRoute,
@@ -23,7 +27,10 @@ import {
   getWpHeaders,
   isHashRouting,
   isWordPressMode,
+  localizeRoute,
+  normalizeRoute,
   resolveApiUrl,
+  stripLangPrefix,
 } from '../utils/wpRuntime.ts';
 
 export interface PublicProfessional {
@@ -76,7 +83,8 @@ interface AppContextValue {
   navigate: (path: string, prefill?: BookingPrefill) => void;
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => void;
-  t: (typeof TRANSLATIONS)['en'];
+  t: SiteTranslations;
+  amLocale: AmharicLocaleBundle | null;
   siteData: PublicSiteData;
   siteDataLoaded: boolean;
   refreshSiteData: () => Promise<void>;
@@ -94,20 +102,29 @@ const DEFAULT_SITE_DATA: PublicSiteData = {
   faqs: DEFAULT_FAQS,
   projectShowcases: DEFAULT_PROJECT_SHOWCASES,
   professionals: [],
-  reviews: [],
+  reviews: DEFAULT_REVIEWS,
 };
+
+const APP_ROUTES = new Set(['/login/', '/register/', '/portal/', '/admin/']);
+
+function isAppRoute(route: string): boolean {
+  const { baseRoute } = stripLangPrefix(route);
+  return APP_ROUTES.has(baseRoute);
+}
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({
   children,
   initialRoute,
+  initialAmLocale = null,
 }: {
   children: React.ReactNode;
   initialRoute?: string;
+  initialAmLocale?: AmharicLocaleBundle | null;
 }) {
   const [currentPath, setCurrentPath] = useState<string>(() => {
-    if (initialRoute) return initialRoute;
+    if (initialRoute) return normalizeRoute(initialRoute);
     if (typeof window === 'undefined' || typeof document === 'undefined') {
       return '/';
     }
@@ -121,36 +138,82 @@ export function AppProvider({
       hash: window.location.hash,
     });
   });
-  const [language, setLanguageState] = useState<LanguageCode>('en');
+
+  const urlLang = stripLangPrefix(currentPath).lang;
+  const [languageState, setLanguageState] = useState<LanguageCode>(() => urlLang);
+  const language: LanguageCode = isAppRoute(currentPath) ? languageState : urlLang;
+
   const [siteData, setSiteData] = useState<PublicSiteData>(DEFAULT_SITE_DATA);
   const [siteDataLoaded, setSiteDataLoaded] = useState(false);
+  const [amLocale, setAmLocale] = useState<AmharicLocaleBundle | null>(initialAmLocale);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [bookingPrefill, setBookingPrefill] = useState<BookingPrefill | null>(null);
 
-  const setLanguage = useCallback((lang: LanguageCode) => {
-    setLanguageState(lang);
-    try {
-      window.localStorage.setItem('boldfix_lang', lang);
-    } catch {
-      // Ignore storage failures
+  const navigate = useCallback((path: string, prefill?: BookingPrefill) => {
+    if (prefill) {
+      setBookingPrefill(prefill);
     }
+    const normalized = normalizeRoute(path);
+    const hashRouting = isHashRouting();
+    const targetUrl = formatBrowserUrl(normalized, {
+      hashRouting,
+      pathname: window.location.pathname,
+      search: window.location.search,
+    });
+    const currentFull = hashRouting
+      ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+      : `${window.location.pathname}${window.location.search}`;
+    if (targetUrl !== currentFull) {
+      window.history.pushState({}, '', targetUrl);
+    }
+    setCurrentPath(normalized);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem('boldfix_lang') === 'am') {
-        setLanguageState('am');
+  const setLanguage = useCallback(
+    (lang: LanguageCode) => {
+      setLanguageState(lang);
+      try {
+        window.localStorage.setItem('boldfix_lang', lang);
+      } catch {
+        // Ignore storage failures
       }
-    } catch {
-      // Ignore storage failures
-    }
-  }, []);
+      if (!isAppRoute(currentPath)) {
+        const nextRoute = localizeRoute(currentPath, lang);
+        if (nextRoute !== currentPath) {
+          navigate(nextRoute);
+        }
+      }
+    },
+    [currentPath, navigate],
+  );
 
   useEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
+    setLanguageState(urlLang);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
+  }, [urlLang, language]);
+
+  // Lazy-load the Amharic locale bundle only when visiting or switching to /am/
+  useEffect(() => {
+    if (language !== 'am' || amLocale) return;
+    let cancelled = false;
+    import('../data/amharicLocale.ts')
+      .then((mod) => {
+        if (!cancelled) {
+          setAmLocale(mod.AMHARIC_LOCALE_BUNDLE);
+        }
+      })
+      .catch(() => {
+        // Keep English fallback gracefully if chunk temporarily fails
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [language, amLocale]);
 
   const refreshSiteData = useCallback(async () => {
     try {
@@ -169,7 +232,7 @@ export function AppProvider({
         faqs: json.faqs?.length ? json.faqs : DEFAULT_FAQS,
         projectShowcases: Array.isArray(json.projectShowcases) ? json.projectShowcases : [],
         professionals: json.professionals || [],
-        reviews: json.reviews || [],
+        reviews: json.reviews?.length ? json.reviews : DEFAULT_REVIEWS,
       });
     } catch {
       // Keep default site config gracefully if network temporarily unavailable
@@ -182,38 +245,77 @@ export function AppProvider({
     void refreshSiteData();
   }, [refreshSiteData]);
 
+  // Lazy-load Firebase Auth ONLY on app routes or when a previous signed-in session flag exists
   useEffect(() => {
     const wpConfig = getWpConfig();
     if (isWordPressMode(wpConfig) && wpConfig?.isWpAdmin) {
       setIsAdmin(true);
     }
-    if (!auth) {
+    let hasSessionHint = false;
+    try {
+      hasSessionHint = window.localStorage.getItem('boldfix_has_session') === '1';
+    } catch {
+      hasSessionHint = false;
+    }
+
+    const shouldLoadFirebase = isAppRoute(currentPath) || hasSessionHint;
+    if (!shouldLoadFirebase) {
       setAuthReady(true);
       return;
     }
 
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      setAuthUser(user);
-      setAuthReady(true);
-      if (user) {
-        try {
-          const res = await authFetch('/api/portal/me');
-          if (res.ok) {
-            const data = (await res.json()) as { user?: { role?: string; preferredLanguage?: string } };
-            setIsAdmin(data.user?.role === 'admin' || Boolean(wpConfig?.isWpAdmin));
-            if (data.user?.preferredLanguage === 'am') {
-              setLanguage('am');
-            }
-          }
-        } catch {
-          setIsAdmin(Boolean(wpConfig?.isWpAdmin));
+    let cancelled = false;
+    let unsub: (() => void) | undefined;
+
+    (async () => {
+      try {
+        const [{ onAuthStateChanged }, { auth, authFetch }] = await Promise.all([
+          import('firebase/auth'),
+          import('../lib/firebase.ts'),
+        ]);
+        if (cancelled || !auth) {
+          if (!cancelled) setAuthReady(true);
+          return;
         }
-      } else {
-        setIsAdmin(Boolean(wpConfig?.isWpAdmin));
+        unsub = onAuthStateChanged(auth, async (user) => {
+          if (cancelled) return;
+          setAuthUser(user);
+          setAuthReady(true);
+          try {
+            if (user) {
+              window.localStorage.setItem('boldfix_has_session', '1');
+            } else {
+              window.localStorage.removeItem('boldfix_has_session');
+            }
+          } catch {
+            // Ignore storage failures
+          }
+          if (user) {
+            try {
+              const res = await authFetch('/api/portal/me');
+              if (res.ok) {
+                const data = (await res.json()) as {
+                  user?: { role?: string; preferredLanguage?: string };
+                };
+                setIsAdmin(data.user?.role === 'admin' || Boolean(wpConfig?.isWpAdmin));
+              }
+            } catch {
+              setIsAdmin(Boolean(wpConfig?.isWpAdmin));
+            }
+          } else {
+            setIsAdmin(Boolean(wpConfig?.isWpAdmin));
+          }
+        });
+      } catch {
+        if (!cancelled) setAuthReady(true);
       }
-    });
-    return () => unsub();
-  }, [setLanguage]);
+    })();
+
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
+  }, [currentPath]);
 
   useEffect(() => {
     const syncRoute = () => {
@@ -240,77 +342,95 @@ export function AppProvider({
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const origin = window.location.origin;
-    const meta = getRouteSeoMeta(currentPath, origin);
-    document.title = meta.title;
 
-    const upsertMeta = (attr: 'name' | 'property', key: string, value: string) => {
-      let tag = document.querySelector(`meta[${attr}="${key}"]`);
-      if (!tag) {
-        tag = document.createElement('meta');
-        tag.setAttribute(attr, key);
-        document.head.appendChild(tag);
-      }
-      tag.setAttribute('content', value);
+    import('../utils/seo.ts')
+      .then(({ buildRouteJsonLdList, getAlternateUrls, getRouteSeoMeta }) => {
+        if (cancelled) return;
+        const meta = getRouteSeoMeta(currentPath, origin);
+        document.title = meta.title;
+
+        const upsertMeta = (attr: 'name' | 'property', key: string, value: string) => {
+          let tag = document.querySelector(`meta[${attr}="${key}"]`);
+          if (!tag) {
+            tag = document.createElement('meta');
+            tag.setAttribute(attr, key);
+            document.head.appendChild(tag);
+          }
+          tag.setAttribute('content', value);
+        };
+
+        upsertMeta('name', 'description', meta.description);
+        upsertMeta(
+          'name',
+          'robots',
+          meta.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1',
+        );
+        upsertMeta('property', 'og:locale', meta.lang === 'am' ? 'am_ET' : 'en_ET');
+        upsertMeta('property', 'og:locale:alternate', meta.lang === 'am' ? 'en_ET' : 'am_ET');
+        upsertMeta('property', 'og:title', meta.title);
+        upsertMeta('property', 'og:description', meta.description);
+        upsertMeta('property', 'og:url', meta.canonicalUrl);
+        upsertMeta('property', 'og:image', meta.ogImage);
+        upsertMeta('name', 'twitter:title', meta.title);
+        upsertMeta('name', 'twitter:description', meta.description);
+        upsertMeta('name', 'twitter:image', meta.ogImage);
+
+        let canonicalLink = document.querySelector('link[rel="canonical"]');
+        if (!canonicalLink) {
+          canonicalLink = document.createElement('link');
+          canonicalLink.setAttribute('rel', 'canonical');
+          document.head.appendChild(canonicalLink);
+        }
+        canonicalLink.setAttribute('href', meta.canonicalUrl);
+
+        // Sync reciprocal hreflang links for indexable public pages
+        document
+          .querySelectorAll('link[rel="alternate"][hreflang]')
+          .forEach((node) => node.remove());
+        if (!meta.noindex) {
+          const alternates = getAlternateUrls(currentPath, origin);
+          if (alternates) {
+            for (const [hreflang, href] of [
+              ['en', alternates.en],
+              ['am', alternates.am],
+              ['x-default', alternates.xDefault],
+            ] as const) {
+              const link = document.createElement('link');
+              link.setAttribute('rel', 'alternate');
+              link.setAttribute('hreflang', hreflang);
+              link.setAttribute('href', href);
+              document.head.appendChild(link);
+            }
+          }
+        }
+
+        const schemas = buildRouteJsonLdList(currentPath, origin);
+        document
+          .querySelectorAll('script[data-boldfix-jsonld="true"], #boldfix-route-jsonld')
+          .forEach((node) => node.remove());
+        for (const schema of schemas) {
+          const scriptEl = document.createElement('script');
+          scriptEl.setAttribute('type', 'application/ld+json');
+          scriptEl.setAttribute('data-boldfix-jsonld', 'true');
+          scriptEl.textContent = JSON.stringify(schema);
+          document.head.appendChild(scriptEl);
+        }
+      })
+      .catch(() => {
+        // Static HTML already ships complete SEO metadata
+      });
+
+    return () => {
+      cancelled = true;
     };
-
-    upsertMeta('name', 'description', meta.description);
-    upsertMeta(
-      'name',
-      'robots',
-      meta.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1',
-    );
-    upsertMeta('property', 'og:title', meta.title);
-    upsertMeta('property', 'og:description', meta.description);
-    upsertMeta('property', 'og:url', meta.canonicalUrl);
-    upsertMeta('property', 'og:image', meta.ogImage);
-    upsertMeta('name', 'twitter:title', meta.title);
-    upsertMeta('name', 'twitter:description', meta.description);
-    upsertMeta('name', 'twitter:image', meta.ogImage);
-
-    let canonicalLink = document.querySelector('link[rel="canonical"]');
-    if (!canonicalLink) {
-      canonicalLink = document.createElement('link');
-      canonicalLink.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonicalLink);
-    }
-    canonicalLink.setAttribute('href', meta.canonicalUrl);
-
-    const schemas = buildRouteJsonLdList(currentPath, origin);
-    document
-      .querySelectorAll('script[data-boldfix-jsonld="true"], #boldfix-route-jsonld')
-      .forEach((node) => node.remove());
-    for (const schema of schemas) {
-      const scriptEl = document.createElement('script');
-      scriptEl.setAttribute('type', 'application/ld+json');
-      scriptEl.setAttribute('data-boldfix-jsonld', 'true');
-      scriptEl.textContent = JSON.stringify(schema);
-      document.head.appendChild(scriptEl);
-    }
   }, [currentPath]);
 
-  const navigate = useCallback((path: string, prefill?: BookingPrefill) => {
-    if (prefill) {
-      setBookingPrefill(prefill);
-    }
-    const normalized = path.startsWith('/') ? path : `/${path}`;
-    const hashRouting = isHashRouting();
-    const targetUrl = formatBrowserUrl(normalized, {
-      hashRouting,
-      pathname: window.location.pathname,
-      search: window.location.search,
-    });
-    const currentFull = hashRouting
-      ? `${window.location.pathname}${window.location.search}${window.location.hash}`
-      : `${window.location.pathname}${window.location.search}`;
-    if (targetUrl !== currentFull) {
-      window.history.pushState({}, '', targetUrl);
-    }
-    setCurrentPath(normalized);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
   const clearBookingPrefill = useCallback(() => setBookingPrefill(null), []);
+
+  const activeTranslations =
+    language === 'am' && amLocale ? amLocale.translations : EN_TRANSLATIONS;
 
   return (
     <AppContext.Provider
@@ -319,7 +439,8 @@ export function AppProvider({
         navigate,
         language,
         setLanguage,
-        t: TRANSLATIONS[language],
+        t: activeTranslations,
+        amLocale,
         siteData,
         siteDataLoaded,
         refreshSiteData,

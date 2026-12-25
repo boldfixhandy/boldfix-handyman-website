@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { SERVICE_CATEGORIES } from '../data/servicesCatalog.ts';
-import { SERVICE_CATEGORIES_AM } from '../data/servicesCatalogAm.ts';
 import { SafeImage } from '../components/SafeImage.tsx';
+import { AppLink } from '../components/AppLink.tsx';
 
 export function ServicesPage() {
-  const { navigate, language, t } = useApp();
+  const { language, t, amLocale } = useApp();
   const [query, setQuery] = useState('');
   const [scopeFilter, setScopeFilter] = useState<'all' | 'direct' | 'partner_coordinated'>('all');
 
@@ -15,7 +15,7 @@ export function ServicesPage() {
     return SERVICE_CATEGORIES.filter((cat) => {
       if (scopeFilter !== 'all' && cat.executionScope !== scopeFilter) return false;
       if (!q) return true;
-      const am = SERVICE_CATEGORIES_AM[cat.slug];
+      const am = amLocale?.servicesAm[cat.slug];
       return (
         cat.title.toLowerCase().includes(q) ||
         cat.amharicTitle.toLowerCase().includes(q) ||
@@ -25,7 +25,7 @@ export function ServicesPage() {
         (am?.examples.some((ex) => ex.toLowerCase().includes(q)) ?? false)
       );
     });
-  }, [query, scopeFilter]);
+  }, [query, scopeFilter, amLocale]);
 
   return (
     <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12 lg:py-16 space-y-12">
@@ -98,7 +98,8 @@ export function ServicesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((service) => {
-            const amCat = language === 'am' ? SERVICE_CATEGORIES_AM[service.slug] : undefined;
+            const amCat =
+              language === 'am' && amLocale ? amLocale.servicesAm[service.slug] : undefined;
             const title = language === 'am' ? service.amharicTitle : service.title;
             const shortDesc = amCat ? amCat.shortDescription : service.shortDescription;
             const examples = amCat ? amCat.examples : service.examples;
@@ -112,6 +113,8 @@ export function ServicesPage() {
                   <SafeImage
                     src={service.imageUrl}
                     alt={title}
+                    width={640}
+                    height={480}
                     className="aspect-[4/3] w-full"
                   />
                   <div className="p-6 space-y-3">
@@ -139,23 +142,20 @@ export function ServicesPage() {
                 </div>
 
                 <div className="px-6 pb-6 pt-3 flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/services/${service.slug}`)}
+                  <AppLink
+                    to={`/services/${service.slug}/`}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1F3A] hover:underline"
                   >
                     <span>{t.servicesPage.viewDetails}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate('/book', { serviceSlug: service.slug, serviceType: 'individual' })
-                    }
+                  </AppLink>
+                  <AppLink
+                    to="/book/"
+                    prefill={{ serviceSlug: service.slug, serviceType: 'individual' }}
                     className="px-4 py-2 rounded-full bg-[#0B1F3A] text-white text-xs font-semibold hover:bg-[#15325B] transition-colors whitespace-nowrap"
                   >
                     {t.servicesPage.requestService}
-                  </button>
+                  </AppLink>
                 </div>
               </article>
             );

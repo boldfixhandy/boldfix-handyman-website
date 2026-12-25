@@ -1,23 +1,24 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
-import { DEFAULT_FAQS, DEFAULT_FAQS_AM } from '../data/defaultSiteConfig.ts';
+import { DEFAULT_FAQS } from '../data/defaultSiteConfig.ts';
+import { AppLink } from '../components/AppLink.tsx';
 
 export function FaqsPage() {
-  const { navigate, siteData, language, t } = useApp();
+  const { siteData, language, t, amLocale } = useApp();
   const { faqs } = siteData;
 
   const [query, setQuery] = useState('');
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const localizedFaqs = useMemo(() => {
-    if (language !== 'am') return faqs;
+    if (language !== 'am' || !amLocale) return faqs;
     return faqs.map((item, idx) => {
       const defIdx = DEFAULT_FAQS.findIndex((d) => d.question === item.question);
-      const amMatch = defIdx >= 0 ? DEFAULT_FAQS_AM[defIdx] : DEFAULT_FAQS_AM[idx];
+      const amMatch = defIdx >= 0 ? amLocale.faqsAm[defIdx] : amLocale.faqsAm[idx];
       return defIdx >= 0 || faqs.length === DEFAULT_FAQS.length ? amMatch || item : item;
     });
-  }, [faqs, language]);
+  }, [faqs, language, amLocale]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -89,20 +90,18 @@ export function FaqsPage() {
           <p className="text-sm text-[#0F1B2D]/70">{t.faqsPage.stillSub}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => navigate('/contact')}
+          <AppLink
+            to="/contact/"
             className="px-5 py-2.5 rounded-full border border-[#0B1F3A]/25 bg-white text-xs font-semibold text-[#0B1F3A]"
           >
             {t.faqsPage.contactBtn}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/book')}
+          </AppLink>
+          <AppLink
+            to="/book/"
             className="px-5 py-2.5 rounded-full bg-[#0B1F3A] text-white text-xs font-semibold"
           >
             {t.faqsPage.bookBtn}
-          </button>
+          </AppLink>
         </div>
       </div>
     </div>

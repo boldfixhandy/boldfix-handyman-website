@@ -33,14 +33,22 @@ async function main() {
   );
   const routes = getAllPrerenderRoutes();
 
-  // Save un-prerendered shell for dynamic portal/auth fallback routes on static hosts
+  // Save un-prerendered noindex shell strictly for dynamic app routes (/login, /register, /portal, /admin)
   const spaFallbackHtml = injectPrerenderedHtml(templateHtml, {
-    route: '/',
+    route: '/login/',
     appHtml: '',
     siteUrl,
   });
   fs.writeFileSync(path.join(DIST_DIR, '200.html'), spaFallbackHtml, 'utf-8');
-  fs.writeFileSync(path.join(DIST_DIR, '404.html'), spaFallbackHtml, 'utf-8');
+
+  // Render real 404 page HTML with noindex for Apache ErrorDocument 404 /404.html
+  const notFoundAppHtml = renderRouteHtml('/__not-found__/');
+  const notFoundHtml = injectPrerenderedHtml(templateHtml, {
+    route: '/404/',
+    appHtml: notFoundAppHtml,
+    siteUrl,
+  });
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf-8');
 
   for (const route of routes) {
     const appHtml = renderRouteHtml(route);
@@ -53,7 +61,7 @@ async function main() {
     const outPath =
       route === '/'
         ? path.join(DIST_DIR, 'index.html')
-        : path.join(DIST_DIR, route.replace(/^\/+/, ''), 'index.html');
+        : path.join(DIST_DIR, route.replace(/^\/+|\/+$/g, ''), 'index.html');
 
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, fullHtml, 'utf-8');
@@ -66,7 +74,7 @@ async function main() {
   fs.writeFileSync(path.join(DIST_DIR, '.htaccess'), buildPleskHtaccess(), 'utf-8');
 
   console.log(
-    `Prerendered ${routes.length} static SEO/GEO routes + sitemap.xml, robots.txt, llms.txt, site-data.json, and Plesk .htaccess in ${DIST_DIR}`,
+    `Prerendered ${routes.length} static SEO/GEO routes (EN + AM) + 200.html, 404.html, sitemap.xml, robots.txt, llms.txt, site-data.json, and Plesk .htaccess in ${DIST_DIR}`,
   );
 }
 

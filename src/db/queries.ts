@@ -19,6 +19,7 @@ import {
   DEFAULT_FAQS,
   DEFAULT_MEMBERSHIP_PLANS,
   DEFAULT_PROJECT_SHOWCASES,
+  DEFAULT_REVIEWS,
   DEFAULT_SERVICE_AREAS,
   type SiteBusinessConfig,
 } from '../data/defaultSiteConfig.ts';
@@ -182,7 +183,7 @@ export async function getPublicSiteData() {
       faqs,
       projectShowcases,
       professionals: staffList,
-      reviews: reviewList,
+      reviews: reviewList.length > 0 ? reviewList : DEFAULT_REVIEWS,
     };
   } catch (error) {
     console.error('Failed to fetch public site data:', error);

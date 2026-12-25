@@ -32,12 +32,36 @@ export function isHashRouting(config: BoldfixWpConfig | null = getWpConfig()): b
 export function normalizeRoute(route: string): string {
   const cleaned = route.trim().replace(/^#/, '');
   if (!cleaned) return '/';
-  const withLeadingSlash = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+  const [pathOnly] = cleaned.split(/[?#]/);
+  const withLeadingSlash = pathOnly.startsWith('/') ? pathOnly : `/${pathOnly}`;
   const collapsed = withLeadingSlash.replace(/\/{2,}/g, '/');
-  if (collapsed.length > 1 && collapsed.endsWith('/')) {
-    return collapsed.slice(0, -1);
+  if (collapsed === '/') return '/';
+  // Keep file paths (like /site-data.json) untouched
+  const lastSegment = collapsed.split('/').filter(Boolean).pop() || '';
+  if (lastSegment.includes('.')) {
+    return collapsed;
   }
-  return collapsed;
+  return collapsed.endsWith('/') ? collapsed : `${collapsed}/`;
+}
+
+export function stripLangPrefix(route: string): { lang: 'en' | 'am'; baseRoute: string } {
+  const normalized = normalizeRoute(route);
+  if (normalized === '/am/') {
+    return { lang: 'am', baseRoute: '/' };
+  }
+  if (normalized.startsWith('/am/')) {
+    const rest = normalized.slice(3);
+    return { lang: 'am', baseRoute: normalizeRoute(rest) };
+  }
+  return { lang: 'en', baseRoute: normalized };
+}
+
+export function localizeRoute(route: string, lang: 'en' | 'am'): string {
+  const { baseRoute } = stripLangPrefix(route);
+  if (lang === 'am') {
+    return baseRoute === '/' ? '/am/' : `/am${baseRoute}`;
+  }
+  return baseRoute;
 }
 
 export function resolveAssetUrl(

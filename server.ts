@@ -38,6 +38,12 @@ import {
   validateBookingStep1,
   validateBookingStep2,
 } from './src/utils/boldfixLogic.ts';
+import {
+  createRateLimiter,
+  isHoneypotTriggered,
+  normalizeClientKey,
+} from './src/utils/rateLimit.ts';
+import { readSupabaseOpsConfig, syncBookingToSupabase } from './src/lib/supabaseOps.ts';
 
 dotenv.config();
 
@@ -86,10 +92,94 @@ async function startServer() {
     }
   });
 
+  async function notifySubmission(payload: {
+    type: 'booking' | 'contact';
+    subject: string;
+    summaryLines: string[];
+  }): Promise<boolean> {
+    let sent = false;
+    const resendKey = (process.env['RESEND_API_KEY'] || '').trim();
+    const notifyTo = (process.env['NOTIFY_EMAIL_TO'] || '').trim();
+    const notifyFrom = (process.env['NOTIFY_EMAIL_FROM'] || '').trim();
+
+    if (resendKey && notifyTo && notifyFrom) {
+      try {
+        const emailRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: notifyFrom,
+            to: notifyTo.split(',').map((e) => e.trim()).filter(Boolean),
+            subject: payload.subject,
+            text: payload.summaryLines.join('\n'),
+          }),
+        });
+        if (emailRes.ok) {
+          sent = true;
+        } else {
+          console.error('Resend notification failed with status:', emailRes.status);
+        }
+      } catch (err) {
+        console.error('Resend notification error:', err);
+      }
+    }
+
+    const webhookUrl = (process.env['NOTIFICATION_WEBHOOK_URL'] || '').trim();
+    if (webhookUrl) {
+      try {
+        const parsed = new URL(webhookUrl);
+        if (parsed.protocol === 'https:') {
+          const hookRes = await fetch(parsed.toString(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: payload.type,
+              subject: payload.subject,
+              text: payload.summaryLines.join('\n'),
+              createdAt: new Date().toISOString(),
+            }),
+          });
+          if (hookRes.ok) {
+            sent = true;
+          } else {
+            console.error('Webhook notification failed with status:', hookRes.status);
+          }
+        }
+      } catch (err) {
+        console.error('Webhook notification error:', err);
+      }
+    }
+
+    return sent;
+  }
+
+  // Per-IP rate limiters for public submission forms (5 submissions per 10 minutes per endpoint)
+  const formRateLimiter = createRateLimiter({
+    windowMs: 10 * 60 * 1000,
+    maxRequests: 5,
+  });
+
   // Public Booking / Enquiry submission (optionally attached to authenticated user)
   app.post('/api/enquiries', optionalAuth, async (req: AuthRequest, res) => {
     try {
+      const rate = formRateLimiter.check(normalizeClientKey(req.ip, 'enquiries'));
+      if (!rate.allowed) {
+        res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+        res.status(429).json({
+          error:
+            'Too many booking requests from this connection. Please wait a few minutes or reach us on WhatsApp or by phone.',
+        });
+        return;
+      }
+
       const body = req.body ?? {};
+      if (isHoneypotTriggered(body.website)) {
+        res.status(400).json({ error: 'Submission could not be accepted.' });
+        return;
+      }
       const step1Errors = validateBookingStep1({
         customerName: String(body.customerName || ''),
         phone: String(body.phone || ''),
@@ -130,8 +220,7 @@ async function startServer() {
       const photos = Array.isArray(body.photos)
         ? body.photos.filter((p: unknown): p is string => typeof p === 'string').slice(0, 4)
         : [];
-
-      const created = await createBookingEnquiry({
+      const bookingPayload = {
         userId: dbUserId,
         customerName: String(body.customerName || ''),
         phone: normalizedPhone || String(body.phone || ''),
@@ -149,9 +238,111 @@ async function startServer() {
         preferredTime: String(body.preferredTime || ''),
         notes: String(body.notes || ''),
         photos,
+      };
+
+      const hasLocalDb = Boolean((process.env['SQL_HOST'] || '').trim());
+      const supabaseConfig = readSupabaseOpsConfig();
+
+      let created: Awaited<ReturnType<typeof createBookingEnquiry>> | null = null;
+      let localDbError: unknown = null;
+      if (hasLocalDb) {
+        try {
+          created = await createBookingEnquiry(bookingPayload);
+        } catch (err) {
+          localDbError = err;
+          console.error(
+            'Local DB booking save failed:',
+            err instanceof Error ? err.message : err,
+          );
+        }
+      }
+
+      let supabaseResult: Awaited<ReturnType<typeof syncBookingToSupabase>> | null = null;
+      let supabaseError: unknown = null;
+      if (supabaseConfig) {
+        try {
+          supabaseResult = await syncBookingToSupabase(
+            {
+              referenceCode: created?.referenceCode,
+              customerName: bookingPayload.customerName,
+              phone: bookingPayload.phone,
+              email: bookingPayload.email,
+              city: bookingPayload.city,
+              neighborhood: bookingPayload.neighborhood,
+              propertyType: bookingPayload.propertyType,
+              propertySize: bookingPayload.propertySize,
+              addressInstructions: bookingPayload.addressInstructions,
+              serviceType: bookingPayload.serviceType,
+              selectedServices,
+              description: bookingPayload.description,
+              priority: bookingPayload.priority,
+              preferredDate: bookingPayload.preferredDate,
+              preferredTime: bookingPayload.preferredTime,
+              notes: bookingPayload.notes,
+              photoCount: photos.length,
+            },
+            supabaseConfig,
+          );
+        } catch (err) {
+          supabaseError = err;
+          console.error(
+            'Supabase operations booking sync failed:',
+            err instanceof Error ? err.message : err,
+          );
+        }
+      }
+
+      if (!created && !supabaseResult) {
+        if (supabaseError || localDbError) {
+          res.status(502).json({
+            error:
+              'We could not register your booking right now. Please try again or reach us directly on WhatsApp or by phone.',
+          });
+          return;
+        }
+        res.status(503).json({
+          error:
+            'Booking storage is not configured yet. Please reach us directly on WhatsApp or by phone.',
+        });
+        return;
+      }
+
+      const finalReference = created?.referenceCode || supabaseResult!.requestCode;
+      const summaryLines = [
+        `Reference: ${finalReference}`,
+        ...(supabaseResult ? [`Operations Request Code: ${supabaseResult.requestCode}`] : []),
+        `Customer: ${bookingPayload.customerName}`,
+        `Phone: ${bookingPayload.phone}`,
+        `Email: ${bookingPayload.email || 'Not provided'}`,
+        `Area: ${bookingPayload.neighborhood}, ${bookingPayload.city}`,
+        `Services: ${selectedServices.map((s: { categoryTitle: string }) => s.categoryTitle).join(', ')}`,
+        `Description: ${bookingPayload.description}`,
+        `Preferred: ${bookingPayload.preferredDate || 'Flexible'} (${bookingPayload.preferredTime || 'Any'})`,
+      ];
+
+      const notified = await notifySubmission({
+        type: 'booking',
+        subject: `New Boldfix Booking Request: ${finalReference}`,
+        summaryLines,
       });
 
-      res.status(201).json({ enquiry: created });
+      res.status(201).json({
+        enquiry: created || {
+          referenceCode: supabaseResult!.requestCode,
+          customerName: bookingPayload.customerName,
+          phone: bookingPayload.phone,
+          email: bookingPayload.email,
+          city: bookingPayload.city,
+          neighborhood: bookingPayload.neighborhood,
+          description: bookingPayload.description,
+          priority: bookingPayload.priority,
+          preferredDate: bookingPayload.preferredDate,
+          preferredTime: bookingPayload.preferredTime,
+          status: 'Call Registered',
+        },
+        supabaseSynced: Boolean(supabaseResult),
+        notified,
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to submit booking request';
       res.status(500).json({ error: message });
@@ -161,7 +352,21 @@ async function startServer() {
   // Public Contact Form
   app.post('/api/contact', async (req, res) => {
     try {
+      const rate = formRateLimiter.check(normalizeClientKey(req.ip, 'contact'));
+      if (!rate.allowed) {
+        res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+        res.status(429).json({
+          error:
+            'Too many messages from this connection. Please wait a few minutes or reach us on WhatsApp or by phone.',
+        });
+        return;
+      }
+
       const body = req.body ?? {};
+      if (isHoneypotTriggered(body.website)) {
+        res.status(400).json({ error: 'Submission could not be accepted.' });
+        return;
+      }
       const name = String(body.name || '').trim();
       const phone = String(body.phone || '').trim();
       const email = String(body.email || '').trim();
@@ -183,7 +388,19 @@ async function startServer() {
         message,
       });
 
-      res.status(201).json({ contact: saved });
+      const notified = await notifySubmission({
+        type: 'contact',
+        subject: `New Boldfix Contact Message: ${saved.subject}`,
+        summaryLines: [
+          `Name: ${saved.name}`,
+          `Phone: ${saved.phone}`,
+          `Email: ${saved.email || 'Not provided'}`,
+          `Topic: ${saved.subject}`,
+          `Message: ${saved.message}`,
+        ],
+      });
+
+      res.status(201).json({ contact: saved, notified });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to submit message';
       res.status(500).json({ error: message });
@@ -518,11 +735,26 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      const fallback = path.join(distDir, '200.html');
-      res.sendFile(
-        fs.existsSync(fallback) ? fallback : path.join(distDir, 'index.html'),
-      );
+    app.get('*', (req, res) => {
+      const reqPath = req.path.replace(/\/+$/, '') || '/';
+      if (reqPath.startsWith('/api/')) {
+        res.status(404).json({ error: 'API endpoint not found.' });
+        return;
+      }
+      const isAppRoute = /^\/(login|register|portal|admin)(\/|$)/.test(reqPath);
+      if (isAppRoute) {
+        const fallback = path.join(distDir, '200.html');
+        res.sendFile(
+          fs.existsSync(fallback) ? fallback : path.join(distDir, 'index.html'),
+        );
+        return;
+      }
+      const notFoundPath = path.join(distDir, '404.html');
+      if (fs.existsSync(notFoundPath)) {
+        res.status(404).sendFile(notFoundPath);
+      } else {
+        res.status(404).send('Page not found');
+      }
     });
   }
 

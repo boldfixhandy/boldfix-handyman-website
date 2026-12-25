@@ -2,10 +2,11 @@ import { MessageCircle, Phone, Mail, MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { SERVICE_CATEGORIES } from '../data/servicesCatalog.ts';
 import { buildWhatsAppUrl } from '../utils/boldfixLogic.ts';
+import { AppLink } from './AppLink.tsx';
 import { BoldfixLogo } from './BoldfixLogo.tsx';
 
 export function Footer() {
-  const { navigate, siteData, authUser, isAdmin, language, t } = useApp();
+  const { siteData, authUser, isAdmin, language, t } = useApp();
   const { business } = siteData;
 
   const whatsappHref = buildWhatsAppUrl(business.whatsappNumber, {
@@ -17,22 +18,32 @@ export function Footer() {
       ? `${t.hero.tagline.split(' · ')[0]} — ${t.hero.headline}`
       : business.tagline;
 
+  const displayAddress =
+    language === 'am'
+      ? 'ወሰን መንገድ፣ ላምበረት፣ አዲስ አበባ 1000፣ ኢትዮጵያ (2RFF+VF)'
+      : business.officeAddress;
+
+  const displayHours =
+    language === 'am'
+      ? 'ሰኞ – ቅዳሜ · ከጠዋቱ 2:30 – ከሰዓት 11:30 (የኢትዮጵያ ሰዓት አቆጣጠር) / 8:30 AM – 5:30 PM EAT'
+      : business.workingHours;
+
   return (
     <footer className="bg-[#0B1F3A] text-[#F9F7F2] border-t border-[#F9F7F2]/10">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
           {/* Brand & Contact */}
           <div className="lg:col-span-4 space-y-5">
-            <button type="button" onClick={() => navigate('/')} aria-label="Boldfix Home">
+            <AppLink to="/" aria-label="Boldfix Home" className="inline-block">
               <BoldfixLogo variant="light" />
-            </button>
+            </AppLink>
             <p className="text-sm text-[#F9F7F2]/80 leading-relaxed max-w-sm">
               {localizedTagline} {t.footer.taglineDesc}
             </p>
             <div className="space-y-2.5 text-sm text-[#F9F7F2]/85">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 mt-0.5 text-[#F5820D] shrink-0" aria-hidden="true" />
-                <span>{business.officeAddress}</span>
+                <span>{displayAddress}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#F5820D] shrink-0" aria-hidden="true" />
@@ -70,23 +81,21 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-[#F9F7F2]/80">
               {SERVICE_CATEGORIES.slice(0, 7).map((cat) => (
                 <li key={cat.slug}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/services/${cat.slug}`)}
+                  <AppLink
+                    to={`/services/${cat.slug}/`}
                     className="hover:text-white text-left transition-colors"
                   >
                     {language === 'am' ? cat.amharicTitle : cat.title}
-                  </button>
+                  </AppLink>
                 </li>
               ))}
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/services')}
+                <AppLink
+                  to="/services/"
                   className="text-[#F5820D] hover:underline font-medium"
                 >
                   {t.footer.exploreAll}
-                </button>
+                </AppLink>
               </li>
             </ul>
           </div>
@@ -98,23 +107,19 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-[#F9F7F2]/80">
               {[
-                { label: t.footer.howItWorks, path: '/how-it-works' },
-                { label: t.footer.membershipPricing, path: '/pricing' },
-                { label: t.footer.professionals, path: '/professionals' },
-                { label: t.footer.reviews, path: '/reviews' },
-                { label: t.footer.about, path: '/about' },
-                { label: t.footer.serviceAreas, path: '/service-areas' },
-                { label: t.footer.faqs, path: '/faqs' },
-                { label: t.footer.contact, path: '/contact' },
+                { label: t.footer.howItWorks, path: '/how-it-works/' },
+                { label: t.footer.membershipPricing, path: '/pricing/' },
+                { label: t.footer.professionals, path: '/professionals/' },
+                { label: t.footer.reviews, path: '/reviews/' },
+                { label: t.footer.about, path: '/about/' },
+                { label: t.footer.serviceAreas, path: '/service-areas/' },
+                { label: t.footer.faqs, path: '/faqs/' },
+                { label: t.footer.contact, path: '/contact/' },
               ].map((item) => (
                 <li key={item.path}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(item.path)}
-                    className="hover:text-white transition-colors"
-                  >
+                  <AppLink to={item.path} className="hover:text-white transition-colors">
                     {item.label}
-                  </button>
+                  </AppLink>
                 </li>
               ))}
             </ul>
@@ -127,60 +132,48 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-[#F9F7F2]/80">
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/book')}
-                  className="hover:text-white transition-colors"
-                >
+                <AppLink to="/book/" className="hover:text-white transition-colors">
                   {t.footer.bookService}
-                </button>
+                </AppLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigate(authUser ? '/portal' : '/login')}
+                <AppLink
+                  to={authUser ? '/portal/' : '/login/'}
+                  preserveLang={false}
                   className="hover:text-white transition-colors"
                 >
                   {authUser ? t.footer.portal : t.footer.login}
-                </button>
+                </AppLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/register')}
+                <AppLink
+                  to="/register/"
+                  preserveLang={false}
                   className="hover:text-white transition-colors"
                 >
                   {t.footer.register}
-                </button>
+                </AppLink>
               </li>
               {isAdmin && (
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/admin')}
+                  <AppLink
+                    to="/admin/"
+                    preserveLang={false}
                     className="text-[#F5820D] hover:underline font-medium"
                   >
                     {t.footer.adminConsole}
-                  </button>
+                  </AppLink>
                 </li>
               )}
               <li className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/privacy')}
-                  className="hover:text-white transition-colors"
-                >
+                <AppLink to="/privacy/" className="hover:text-white transition-colors">
                   {t.footer.privacy}
-                </button>
+                </AppLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigate('/terms')}
-                  className="hover:text-white transition-colors"
-                >
+                <AppLink to="/terms/" className="hover:text-white transition-colors">
                   {t.footer.terms}
-                </button>
+                </AppLink>
               </li>
             </ul>
           </div>
@@ -190,7 +183,7 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {business.companyName} ·{' '}
             {language === 'am' ? 'አዲስ አበባ፣ ኢትዮጵያ' : 'Addis Ababa, Ethiopia'} ·{' '}
-            {business.workingHours}
+            {displayHours}
           </p>
           <p>{t.footer.currencyTimezone}</p>
         </div>

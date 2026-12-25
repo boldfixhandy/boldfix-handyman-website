@@ -6,12 +6,59 @@ interface SafeImageProps {
   src?: string;
   alt: string;
   className?: string;
+  imgClassName?: string;
   priority?: boolean;
+  width?: number;
+  height?: number;
+  sizes?: string;
 }
 
-export function SafeImage({ src, alt, className = '', priority = false }: SafeImageProps) {
+const WEBP_800_IMAGES = new Set(['tv_bracket_clean']);
+
+const CONVERTED_LOCAL_BASES = new Map<string, { fullWidth: number; has800: boolean }>([
+  ...Array.from(WEBP_800_IMAGES).map((name): [string, { fullWidth: number; has800: boolean }] => [
+    `/src/assets/images/${name}`,
+    { fullWidth: 1200, has800: true },
+  ]),
+  ['/src/assets/images/curtain_track_4x3', { fullWidth: 576, has800: false }],
+  ['/src/assets/images/framed_art_4x3', { fullWidth: 576, has800: false }],
+  ['/src/assets/images/framed_art_square', { fullWidth: 576, has800: false }],
+  ['/assets/aistudio/photo_18_2026-12-17_00-04-15_d58d800a', { fullWidth: 576, has800: false }],
+  ['/assets/aistudio/photo_2026-08-21_01-28-30_192a66f8', { fullWidth: 836, has800: false }],
+  ['/assets/aistudio/photo_16_2026-12-17_00-04-15_bcebe58a', { fullWidth: 576, has800: false }],
+  ['/assets/aistudio/photo_16_2026-12-17_00-05-25_16e95dcd', { fullWidth: 576, has800: false }],
+  ['/assets/aistudio/photo_17_2026-12-17_00-04-15_0033fd1c', { fullWidth: 576, has800: false }],
+  ['/assets/aistudio/photo_17_2026-12-17_00-05-25_1f35fa4e', { fullWidth: 576, has800: false }],
+  ['/assets/aistudio/photo_39_2026-12-17_00-04-15_fdb18ebd', { fullWidth: 750, has800: false }],
+]);
+
+function getWebpSrcSet(src?: string): string | null {
+  if (!src) return null;
+  const base = src.replace(/\.(jpg|jpeg|png)$/i, '');
+  const meta = CONVERTED_LOCAL_BASES.get(base);
+  if (!meta) return null;
+
+  const entries = [`${resolveAssetUrl(`${base}-480w.webp`)} 480w`];
+  if (meta.has800) {
+    entries.push(`${resolveAssetUrl(`${base}-800w.webp`)} 800w`);
+  }
+  entries.push(`${resolveAssetUrl(`${base}.webp`)} ${meta.fullWidth}w`);
+  return entries.join(', ');
+}
+
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  imgClassName = 'object-[center_28%]',
+  priority = false,
+  width,
+  height,
+  sizes = '(min-width: 1024px) 420px, (min-width: 640px) 340px, 90vw',
+}: SafeImageProps) {
   const [failed, setFailed] = useState(false);
   const resolvedSrc = resolveAssetUrl(src);
+  const webpSrcSet = getWebpSrcSet(src);
 
   if (!resolvedSrc || failed) {
     return (
@@ -30,16 +77,21 @@ export function SafeImage({ src, alt, className = '', priority = false }: SafeIm
 
   return (
     <div className={`relative overflow-hidden bg-[#EAE3D5] ${className}`}>
-      <img
-        src={resolvedSrc}
-        alt={alt}
-        referrerPolicy="no-referrer"
-        loading="eager"
-        decoding="async"
-        fetchPriority={priority ? 'high' : 'auto'}
-        onError={() => setFailed(true)}
-        className="w-full h-full object-cover object-[center_28%]"
-      />
+      <picture className="block w-full h-full">
+        {webpSrcSet && <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />}
+        <img
+          src={resolvedSrc}
+          alt={alt}
+          width={width}
+          height={height}
+          referrerPolicy="no-referrer"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
+          onError={() => setFailed(true)}
+          className={`w-full h-full object-cover ${imgClassName}`}
+        />
+      </picture>
     </div>
   );
 }

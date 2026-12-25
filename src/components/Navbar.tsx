@@ -3,14 +3,33 @@ import { ChevronDown, Menu, MessageCircle, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { SERVICE_CATEGORIES } from '../data/servicesCatalog.ts';
 import { buildWhatsAppUrl } from '../utils/boldfixLogic.ts';
+import {
+  formatBrowserUrl,
+  isHashRouting,
+  localizeRoute,
+  stripLangPrefix,
+} from '../utils/wpRuntime.ts';
+import { AppLink } from './AppLink.tsx';
 import { BoldfixLogo } from './BoldfixLogo.tsx';
 
 export function Navbar() {
-  const { currentPath, navigate, language, setLanguage, t, authUser, siteData } = useApp();
+  const { currentPath, language, setLanguage, t, authUser, siteData } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const { baseRoute } = stripLangPrefix(currentPath);
+  const isAppOnly = ['/login/', '/register/', '/portal/', '/admin/'].includes(baseRoute);
+  const isNotFound = baseRoute === '/404/' || baseRoute.startsWith('/__');
+  const nextLang = language === 'en' ? 'am' : 'en';
+  const counterpartRoute = localizeRoute(isNotFound ? '/' : currentPath, nextLang);
+  const hashRouting = typeof window !== 'undefined' ? isHashRouting() : false;
+  const counterpartHref = formatBrowserUrl(counterpartRoute, {
+    hashRouting,
+    pathname: typeof window !== 'undefined' ? window.location.pathname : '/',
+    search: '',
+  });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -28,10 +47,9 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  const handleNav = (path: string) => {
+  const closeMenus = () => {
     setServicesOpen(false);
     setMobileOpen(false);
-    navigate(path);
   };
 
   const whatsappHref = buildWhatsAppUrl(siteData.business.whatsappNumber, {
@@ -52,14 +70,14 @@ export function Navbar() {
           className="flex items-center justify-between gap-4 lg:gap-8 px-4 sm:px-6 h-14 sm:h-16"
         >
           {/* Zone 1: Official Boldfix Logo */}
-          <button
-            type="button"
-            onClick={() => handleNav('/')}
+          <AppLink
+            to="/"
+            onNavigate={closeMenus}
             className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5820D] rounded-lg"
             aria-label="Boldfix Handyman Service Home"
           >
             <BoldfixLogo variant="on-light" />
-          </button>
+          </AppLink>
 
           {/* Zone 2: Primary links */}
           <div className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#0F1B2D]/85">
@@ -69,7 +87,7 @@ export function Navbar() {
                 aria-expanded={servicesOpen}
                 onClick={() => setServicesOpen((prev) => !prev)}
                 className={`inline-flex items-center gap-1 py-1.5 hover:text-[#0B1F3A] transition-colors whitespace-nowrap shrink-0 ${
-                  currentPath.startsWith('/services')
+                  baseRoute.startsWith('/services/')
                     ? 'text-[#0B1F3A] font-semibold underline decoration-[#F5820D] decoration-2 underline-offset-4'
                     : ''
                 }`}
@@ -94,113 +112,132 @@ export function Navbar() {
                         {t.nav.categoriesSubtitle}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleNav('/services')}
+                    <AppLink
+                      to="/services/"
+                      onNavigate={closeMenus}
                       className="text-xs font-semibold text-[#B45309] hover:underline whitespace-nowrap"
                     >
                       {t.nav.viewAllCategories}
-                    </button>
+                    </AppLink>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     {SERVICE_CATEGORIES.map((cat) => (
-                      <button
+                      <AppLink
                         key={cat.slug}
-                        type="button"
-                        onClick={() => handleNav(`/services/${cat.slug}`)}
+                        to={`/services/${cat.slug}/`}
+                        onNavigate={closeMenus}
                         className="text-left px-3 py-2 rounded-lg text-xs font-medium text-[#0F1B2D]/85 hover:bg-[#F9F7F2] hover:text-[#0B1F3A] transition-colors"
                       >
                         {language === 'am' ? cat.amharicTitle : cat.title}
-                      </button>
+                      </AppLink>
                     ))}
                   </div>
                 </div>
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleNav('/how-it-works')}
+            <AppLink
+              to="/how-it-works/"
+              onNavigate={closeMenus}
               className={`py-1.5 hover:text-[#0B1F3A] transition-colors whitespace-nowrap shrink-0 ${
-                currentPath === '/how-it-works'
+                baseRoute === '/how-it-works/'
                   ? 'text-[#0B1F3A] font-semibold underline decoration-[#F5820D] decoration-2 underline-offset-4'
                   : ''
               }`}
             >
               {t.nav.howItWorks}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNav('/pricing')}
+            </AppLink>
+            <AppLink
+              to="/pricing/"
+              onNavigate={closeMenus}
               className={`py-1.5 hover:text-[#0B1F3A] transition-colors whitespace-nowrap shrink-0 ${
-                currentPath === '/pricing'
+                baseRoute === '/pricing/'
                   ? 'text-[#0B1F3A] font-semibold underline decoration-[#F5820D] decoration-2 underline-offset-4'
                   : ''
               }`}
             >
               {t.nav.membership}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNav('/professionals')}
+            </AppLink>
+            <AppLink
+              to="/professionals/"
+              onNavigate={closeMenus}
               className={`py-1.5 hover:text-[#0B1F3A] transition-colors whitespace-nowrap shrink-0 ${
-                currentPath === '/professionals'
+                baseRoute === '/professionals/'
                   ? 'text-[#0B1F3A] font-semibold underline decoration-[#F5820D] decoration-2 underline-offset-4'
                   : ''
               }`}
             >
               {t.nav.professionals}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNav('/reviews')}
+            </AppLink>
+            <AppLink
+              to="/reviews/"
+              onNavigate={closeMenus}
               className={`py-1.5 hover:text-[#0B1F3A] transition-colors whitespace-nowrap shrink-0 ${
-                currentPath === '/reviews'
+                baseRoute === '/reviews/'
                   ? 'text-[#0B1F3A] font-semibold underline decoration-[#F5820D] decoration-2 underline-offset-4'
                   : ''
               }`}
             >
               {t.nav.reviews}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNav('/about')}
+            </AppLink>
+            <AppLink
+              to="/about/"
+              onNavigate={closeMenus}
               className={`py-1.5 hover:text-[#0B1F3A] transition-colors whitespace-nowrap shrink-0 ${
-                currentPath === '/about'
+                baseRoute === '/about/'
                   ? 'text-[#0B1F3A] font-semibold underline decoration-[#F5820D] decoration-2 underline-offset-4'
                   : ''
               }`}
             >
               {t.nav.about}
-            </button>
+            </AppLink>
           </div>
 
           {/* Zone 3: Language, Customer Login & Primary CTA */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setLanguage(language === 'en' ? 'am' : 'en')}
-              aria-label={t.nav.languageToggleLabel}
-              className="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#0F1B2D]/80 hover:text-[#0B1F3A] hover:bg-[#F9F7F2] transition-colors whitespace-nowrap shrink-0"
-            >
-              {language === 'en' ? 'አማርኛ' : 'English'}
-            </button>
+            {isAppOnly ? (
+              <button
+                type="button"
+                onClick={() => setLanguage(nextLang)}
+                aria-label={t.nav.languageToggleLabel}
+                className="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#0F1B2D]/80 hover:text-[#0B1F3A] hover:bg-[#F9F7F2] transition-colors whitespace-nowrap shrink-0"
+              >
+                {language === 'en' ? 'አማርኛ' : 'English'}
+              </button>
+            ) : (
+              <a
+                href={counterpartHref}
+                hrefLang={nextLang}
+                lang={nextLang}
+                onClick={(e) => {
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  closeMenus();
+                  setLanguage(nextLang);
+                }}
+                aria-label={t.nav.languageToggleLabel}
+                className="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#0F1B2D]/80 hover:text-[#0B1F3A] hover:bg-[#F9F7F2] transition-colors whitespace-nowrap shrink-0"
+              >
+                {language === 'en' ? 'አማርኛ' : 'English'}
+              </a>
+            )}
 
-            <button
-              type="button"
-              onClick={() => handleNav(authUser ? '/portal' : '/login')}
+            <AppLink
+              to={authUser ? '/portal/' : '/login/'}
+              preserveLang={false}
+              onNavigate={closeMenus}
               className="hidden md:inline-flex items-center px-3 py-1.5 text-sm font-medium text-[#0F1B2D]/85 hover:text-[#0B1F3A] transition-colors whitespace-nowrap shrink-0"
             >
               {authUser ? t.nav.portal : t.nav.login}
-            </button>
+            </AppLink>
 
-            <button
-              type="button"
-              onClick={() => handleNav('/book')}
+            <AppLink
+              to="/book/"
+              onNavigate={closeMenus}
               className="px-4 py-2 rounded-full bg-[#0B1F3A] text-white hover:bg-[#15325B] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               {t.nav.bookService}
-            </button>
+            </AppLink>
 
             <button
               type="button"
@@ -219,35 +256,57 @@ export function Navbar() {
           <div className="lg:hidden border-t border-[#0B1F3A]/10 px-4 py-4 space-y-2 text-[#0F1B2D] bg-white rounded-b-2xl">
             <div className="grid grid-cols-2 gap-2">
               {[
-                { label: t.nav.services, path: '/services' },
-                { label: t.nav.howItWorks, path: '/how-it-works' },
-                { label: t.nav.membership, path: '/pricing' },
-                { label: t.nav.professionals, path: '/professionals' },
-                { label: t.nav.reviews, path: '/reviews' },
-                { label: t.nav.about, path: '/about' },
-                { label: t.nav.serviceAreas, path: '/service-areas' },
-                { label: t.nav.faqs, path: '/faqs' },
-                { label: t.nav.contact, path: '/contact' },
-                { label: authUser ? t.nav.portal : t.nav.login, path: authUser ? '/portal' : '/login' },
+                { label: t.nav.services, path: '/services/' },
+                { label: t.nav.howItWorks, path: '/how-it-works/' },
+                { label: t.nav.membership, path: '/pricing/' },
+                { label: t.nav.professionals, path: '/professionals/' },
+                { label: t.nav.reviews, path: '/reviews/' },
+                { label: t.nav.about, path: '/about/' },
+                { label: t.nav.serviceAreas, path: '/service-areas/' },
+                { label: t.nav.faqs, path: '/faqs/' },
+                { label: t.nav.contact, path: '/contact/' },
+                {
+                  label: authUser ? t.nav.portal : t.nav.login,
+                  path: authUser ? '/portal/' : '/login/',
+                  preserveLang: false,
+                },
               ].map((item) => (
-                <button
+                <AppLink
                   key={item.path}
-                  type="button"
-                  onClick={() => handleNav(item.path)}
-                  className="text-left px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F9F7F2] hover:text-[#0B1F3A] min-h-[44px]"
+                  to={item.path}
+                  preserveLang={item.preserveLang !== false}
+                  onNavigate={closeMenus}
+                  className="flex items-center text-left px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F9F7F2] hover:text-[#0B1F3A] min-h-[44px]"
                 >
                   {item.label}
-                </button>
+                </AppLink>
               ))}
             </div>
             <div className="pt-2 border-t border-[#0B1F3A]/10 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => setLanguage(language === 'en' ? 'am' : 'en')}
-                className="px-3 py-2 rounded-lg text-xs font-medium bg-[#F9F7F2] text-[#0B1F3A] min-h-[44px]"
-              >
-                {language === 'en' ? 'ቋንቋ: አማርኛ' : 'Language: English'}
-              </button>
+              {isAppOnly ? (
+                <button
+                  type="button"
+                  onClick={() => setLanguage(nextLang)}
+                  className="px-3 py-2 rounded-lg text-xs font-medium bg-[#F9F7F2] text-[#0B1F3A] min-h-[44px]"
+                >
+                  {language === 'en' ? 'ቋንቋ: አማርኛ' : 'Language: English'}
+                </button>
+              ) : (
+                <a
+                  href={counterpartHref}
+                  hrefLang={nextLang}
+                  lang={nextLang}
+                  onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    closeMenus();
+                    setLanguage(nextLang);
+                  }}
+                  className="inline-flex items-center px-3 py-2 rounded-lg text-xs font-medium bg-[#F9F7F2] text-[#0B1F3A] min-h-[44px]"
+                >
+                  {language === 'en' ? 'ቋንቋ: አማርኛ' : 'Language: English'}
+                </a>
+              )}
               {whatsappHref && (
                 <a
                   href={whatsappHref}

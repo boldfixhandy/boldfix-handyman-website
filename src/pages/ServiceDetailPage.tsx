@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { ArrowLeft, Check, ChevronDown, ShieldAlert, Wrench } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { SERVICE_CATEGORIES } from '../data/servicesCatalog.ts';
-import { SERVICE_CATEGORIES_AM } from '../data/servicesCatalogAm.ts';
+import { AppLink } from '../components/AppLink.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
 
 export function ServiceDetailPage({ slug }: { slug: string }) {
-  const { navigate, language, t } = useApp();
+  const { language, t, amLocale, siteData } = useApp();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const service =
     SERVICE_CATEGORIES.find((s) => s.slug === slug) || SERVICE_CATEGORIES[0];
-  const amCat = language === 'am' ? SERVICE_CATEGORIES_AM[service.slug] : undefined;
+  const amCat =
+    language === 'am' && amLocale ? amLocale.servicesAm[service.slug] : undefined;
   const title = language === 'am' ? service.amharicTitle : service.title;
+  const shortDescription = amCat ? amCat.shortDescription : service.shortDescription;
   const fullDescription = amCat ? amCat.fullDescription : service.fullDescription;
   const executionScopeLabel = amCat ? amCat.executionScopeLabel : service.executionScopeLabel;
   const whatsIncluded = amCat ? amCat.whatsIncluded : service.whatsIncluded;
@@ -23,21 +25,22 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
 
   const related = SERVICE_CATEGORIES.filter((s) => service.relatedSlugs.includes(s.slug));
 
+  const quickAnswerText =
+    language === 'am'
+      ? `ቦልድፊክስ በአዲስ አበባ (ቦሌ፣ ላምበረት፣ ኮተቤ፣ ሲኤምሲ፣ ገርጂ፣ ሳርቤት፣ ካዛንቺስ እና ሌሎች ሰፈሮች) ${title} አገልግሎት ይሰጣል። ${shortDescription} ለመመዝገብ በመስመር ላይ ጥያቄ ያስገቡ ወይም ${siteData.business.phoneDisplay} ይደውሉ — ስራ ከመጀመሩ በፊት ግልጽ የብር (ETB) ዋጋ ይቀርባል።`
+      : `Boldfix provides ${title.toLowerCase()} across Addis Ababa (including Bole, Lamberet, Kotebe, CMC, Gerji, Sarbet, and Kazanchis). ${shortDescription} Request service online or call ${siteData.business.phoneDisplay} to receive a clear Ethiopian Birr (ETB) quote before work begins.`;
+
   return (
     <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 lg:py-16 space-y-16">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#0F1B2D]/65">
-        <button type="button" onClick={() => navigate('/')} className="hover:text-[#0F1B2D]">
+        <AppLink to="/" className="hover:text-[#0F1B2D]">
           {t.serviceDetail.homeCrumb}
-        </button>
+        </AppLink>
         <span aria-hidden="true">/</span>
-        <button
-          type="button"
-          onClick={() => navigate('/services')}
-          className="hover:text-[#0F1B2D]"
-        >
+        <AppLink to="/services/" className="hover:text-[#0F1B2D]">
           {t.serviceDetail.servicesCrumb}
-        </button>
+        </AppLink>
         <span aria-hidden="true">/</span>
         <span className="text-[#0F1B2D] font-medium">{title}</span>
       </nav>
@@ -51,28 +54,30 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
           <h1 className="font-serif text-[clamp(2.2rem,3.8vw,3.3rem)] leading-[1.08] text-[#0F1B2D]">
             {title}
           </h1>
+
+          {/* Short Factual Answer Block for Search & AI Answers */}
+          <p className="rounded-xl bg-[#F3EFE6] border border-[#0F1B2D]/10 px-4 py-3.5 text-sm text-[#0F1B2D]/90 leading-relaxed">
+            {quickAnswerText}
+          </p>
+
           <p className="text-base sm:text-lg text-[#0F1B2D]/80 leading-relaxed">
             {fullDescription}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() =>
-                navigate('/book', { serviceSlug: service.slug, serviceType: 'individual' })
-              }
+            <AppLink
+              to="/book/"
+              prefill={{ serviceSlug: service.slug, serviceType: 'individual' }}
               className="px-6 py-3.5 rounded-full bg-[#0B1F3A] text-[#F9F7F2] hover:bg-[#15325B] text-sm font-semibold transition-colors"
             >
               {t.serviceDetail.requestCta(title)}
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                navigate('/book', { serviceSlug: service.slug, serviceType: 'assessment' })
-              }
+            </AppLink>
+            <AppLink
+              to="/book/"
+              prefill={{ serviceSlug: service.slug, serviceType: 'assessment' }}
               className="px-6 py-3.5 rounded-full border border-[#0B1F3A]/25 bg-white text-[#0B1F3A] hover:bg-[#F1EDE4] text-sm font-semibold transition-colors"
             >
               {t.serviceDetail.bookAssessment}
-            </button>
+            </AppLink>
           </div>
         </div>
         <div className="lg:col-span-6">
@@ -80,6 +85,8 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
             src={service.imageUrl}
             alt={title}
             className="rounded-3xl aspect-[4/3] w-full border border-[#0F1B2D]/10"
+            width={800}
+            height={600}
             priority
           />
         </div>
@@ -197,30 +204,29 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
           <h2 className="font-serif text-2xl text-[#0F1B2D]">
             {t.serviceDetail.relatedCategories}
           </h2>
-          <button
-            type="button"
-            onClick={() => navigate('/services')}
+          <AppLink
+            to="/services/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1F3A] hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t.serviceDetail.backToAll}</span>
-          </button>
+          </AppLink>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {related.map((rel) => {
-            const relAm = language === 'am' ? SERVICE_CATEGORIES_AM[rel.slug] : undefined;
+            const relAm =
+              language === 'am' && amLocale ? amLocale.servicesAm[rel.slug] : undefined;
             const relTitle = language === 'am' ? rel.amharicTitle : rel.title;
             const relDesc = relAm ? relAm.shortDescription : rel.shortDescription;
             return (
-              <button
+              <AppLink
                 key={rel.slug}
-                type="button"
-                onClick={() => navigate(`/services/${rel.slug}`)}
-                className="text-left rounded-2xl bg-white border border-[#0F1B2D]/10 p-5 hover:border-[#0B1F3A]/40 transition-colors space-y-2"
+                to={`/services/${rel.slug}/`}
+                className="block text-left rounded-2xl bg-white border border-[#0F1B2D]/10 p-5 hover:border-[#0B1F3A]/40 transition-colors space-y-2"
               >
                 <h3 className="font-serif text-xl text-[#0F1B2D]">{relTitle}</h3>
                 <p className="text-xs text-[#0F1B2D]/70 line-clamp-2">{relDesc}</p>
-              </button>
+              </AppLink>
             );
           })}
         </div>

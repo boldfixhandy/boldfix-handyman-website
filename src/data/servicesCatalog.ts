@@ -33,7 +33,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Reliable residential plumbing maintenance for Addis Ababa apartments and villas. From dripping kitchen mixers and running toilet flush valves to water tank float switches and sink trap seals, Boldfix handles everyday plumbing upkeep cleanly.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix technicians',
-    imageUrl: '/src/assets/images/boldfix_shower_cabin_enhanced_1797455525144.jpg',
+    imageUrl: '',
     examples: [
       'Kitchen and bathroom faucet replacement',
       'Toilet flush mechanism & fill valve repair',
@@ -83,7 +83,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Safe, tidy residential electrical upkeep tailored to Ethiopian home wiring standards. We replace worn sockets, hang pendant and chandelier lighting, install voltage protectors, and troubleshoot tripped room breakers.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix (high-voltage panels via licensed partners)',
-    imageUrl: '/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg',
+    imageUrl: '',
     examples: [
       'Pendant, chandelier, and wall sconce installation',
       'Wall switch and grounded socket replacement',
@@ -128,7 +128,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Crisp, clean interior painting and surface finishing that respects your furniture and floors. Whether refreshing a living room, touching up scuff marks after a move, or re-varnishing timber trim, we deliver even coats with clean edges.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix technicians',
-    imageUrl: '/src/assets/images/office_painting_team_1797489565317.jpg',
+    imageUrl: '',
     examples: [
       'Single room or accent wall repainting',
       'Move-in and end-of-tenancy paint touch-ups',
@@ -171,7 +171,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Thoughtful residential carpentry crafted for the Ethiopian home—fixing sticking wardrobe tracks, reinforcing kitchen cabinet carcasses, fitting custom wooden shelving, and restoring solid timber pieces.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix technicians',
-    imageUrl: '/src/assets/images/boldfix_carpentry_enhanced_1797455523228.jpg',
+    imageUrl: '',
     examples: [
       'Kitchen cabinet soft-close hinge upgrades',
       'Built-in closet rod and shelf additions',
@@ -300,7 +300,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Ethiopian homes combine masonry plaster, gypsum board partitions, and painted stucco. We repair hairline settlement cracks, patch holes left by old AC brackets or anchors, and sand surfaces smooth ready for seamless paint.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix technicians',
-    imageUrl: '/src/assets/images/wall_putty_skimming_1797490303670.jpg',
+    imageUrl: '',
     examples: [
       'Doorknob impact hole and gypsum board patching',
       'Settlement crack routing and flexible filling',
@@ -342,7 +342,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Mount screens, artwork, and shelving level on the first try. We use deep masonry anchors for concrete and hollow block walls, conceal messy HDMI and power cords neatly, and space gallery frames with precision.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix technicians',
-    imageUrl: '/src/assets/images/tv_mounting_finished_1797490301860.jpg',
+    imageUrl: '',
     examples: [
       'Fixed, tilt, and full-motion TV bracket mounting',
       'Paintable cord-concealment raceways',
@@ -385,7 +385,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Keep the highest-traffic rooms in your home fresh, dry, and hygienic. Boldfix handles bathroom resealing, cabinet alignment, towel rail mounting, shower door rollers, and kitchen sink fittings.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix technicians',
-    imageUrl: '/src/assets/images/boldfix_kitchen_hood_enhanced_1797455523829.jpg',
+    imageUrl: '',
     examples: [
       'Mold-resistant silicone resealing around tubs and sinks',
       'Shower glass door rollers and magnetic strip replacement',
@@ -470,7 +470,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Modernize your Addis Ababa home with cleanly installed connected devices. We mount outdoor cameras cleanly, configure smart doorbells, install smart switches with neutral-wire checks, and neatly route mesh Wi-Fi nodes.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix (enterprise networks via specialist partners)',
-    imageUrl: '/src/assets/images/boldfix_smartlock_enhanced_1797455524167.jpg',
+    imageUrl: '',
     examples: [
       'Smart video doorbell and chime setup',
       'Outdoor Wi-Fi security camera mounting',
@@ -512,7 +512,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Beyond quick fixes, Boldfix coordinates multi-trade residential upgrades—from transforming a spare room into a quiet home office to refreshing guest bathrooms and outdoor veranda seating areas.',
     executionScope: 'partner_coordinated',
     executionScopeLabel: 'Managed by Boldfix with specialist trade partners where required',
-    imageUrl: '/src/assets/images/fluted_wall_finished_1797489593513.jpg',
+    imageUrl: '',
     examples: [
       'Home office built-in desk, lighting, and cable routing',
       'Veranda shade, outdoor lighting, and seating refresh',
@@ -553,7 +553,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Prevent costly water damage and sudden breakdowns before they happen. Boldfix’s preventive checklists prepare your home for Addis Ababa’s rainy Kiremt season and keep plumbing, electrical, and carpentry hardware working smoothly year-round.',
     executionScope: 'direct',
     executionScopeLabel: 'Performed directly by Boldfix technicians',
-    imageUrl: '/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg',
+    imageUrl: '',
     examples: [
       'Pre-rainy-season gutter clearing and window seal inspection',
       'Water pump, tank float valve, and filter housing check',
@@ -594,7 +594,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       'Keep your workspace presentable, safe, and uninterrupted. Boldfix supports offices, NGOs, clinics, and hospitality spaces with scheduled maintenance, lighting updates, furniture repairs, and documented invoicing.',
     executionScope: 'partner_coordinated',
     executionScopeLabel: 'Direct handyman upkeep + licensed partner coordination for specialized systems',
-    imageUrl: '/src/assets/images/mercy_corps_paint_1797489564737.jpg',
+    imageUrl: '',
     examples: [
       'Workstation assembly, monitor arms, and cable routing',
       'Office door closers, access locks, and glass partitions',

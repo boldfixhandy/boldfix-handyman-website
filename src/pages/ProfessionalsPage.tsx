@@ -1,9 +1,10 @@
 import { CheckCircle2, ClipboardCheck, ShieldCheck, UserCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { SafeImage } from '../components/SafeImage.tsx';
+import { AppLink } from '../components/AppLink.tsx';
 
 export function ProfessionalsPage() {
-  const { navigate, siteData, isAdmin, t } = useApp();
+  const { siteData, isAdmin, t } = useApp();
   const { professionals } = siteData;
   const pillarIcons = [UserCheck, ShieldCheck, ClipboardCheck, CheckCircle2];
 
@@ -31,10 +32,7 @@ export function ProfessionalsPage() {
             >
               <div>
                 <SafeImage
-                  src={
-                    pro.photoUrl ||
-                    '/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg'
-                  }
+                  src={pro.photoUrl || ''}
                   alt={pro.name}
                   className="aspect-square w-full"
                 />
@@ -61,39 +59,16 @@ export function ProfessionalsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl bg-white border border-[#0F1B2D]/12 p-7 sm:p-10">
-          <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <SafeImage
-              src="/src/assets/images/boldfix_carpentry_enhanced_1797455523228.jpg"
-              alt="Boldfix carpentry and cabinet refinishing craftsmen"
-              className="rounded-2xl aspect-[4/3]"
-            />
-            <SafeImage
-              src="/src/assets/images/boldfix_solar_electrical_enhanced_1797455525828.jpg"
-              alt="Boldfix electrical and solar backup diagnostic technician"
-              className="rounded-2xl aspect-[4/3]"
-            />
-            <SafeImage
-              src="/src/assets/images/tv_mounting_finished_1797490301860.jpg"
-              alt="Boldfix technician aligning a level wall-mounted flat-screen TV"
-              className="rounded-2xl aspect-[4/3]"
-            />
+          <div className="lg:col-span-5">
             <SafeImage
               src="/src/assets/images/framed_art_4x3.jpg"
               alt="Boldfix technician hanging framed artwork while wearing protective shoe covers"
-              className="rounded-2xl aspect-[4/3]"
-            />
-            <SafeImage
-              src="/src/assets/images/office_painting_team_1797489565317.jpg"
-              alt="Boldfix painters finishing an interior commercial office wall repaint"
-              className="rounded-2xl aspect-[4/3]"
-            />
-            <SafeImage
-              src="/src/assets/images/fluted_wall_finished_1797489593513.jpg"
-              alt="Boldfix crew completing vertical fluted timber entrance wall paneling"
-              className="rounded-2xl aspect-[4/3]"
+              width={576}
+              height={432}
+              className="rounded-2xl aspect-[4/3] w-full"
             />
           </div>
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-7 space-y-4">
             <p className="text-xs font-semibold text-[#B45309]">
               {t.professionalsPage.policyEyebrow}
             </p>
@@ -104,21 +79,21 @@ export function ProfessionalsPage() {
               {t.professionalsPage.policyBody}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => navigate('/book', { serviceType: 'assessment' })}
+              <AppLink
+                to="/book/"
+                prefill={{ serviceType: 'assessment' }}
                 className="px-5 py-2.5 rounded-full bg-[#0B1F3A] text-white text-xs font-semibold"
               >
                 {t.professionalsPage.bookBtn}
-              </button>
+              </AppLink>
               {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/admin')}
+                <AppLink
+                  to="/admin/"
+                  preserveLang={false}
                   className="px-5 py-2.5 rounded-full border border-[#0B1F3A]/25 text-xs font-semibold text-[#0B1F3A]"
                 >
                   {t.professionalsPage.adminBtn}
-                </button>
+                </AppLink>
               )}
             </div>
           </div>

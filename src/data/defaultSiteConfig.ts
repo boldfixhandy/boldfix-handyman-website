@@ -40,16 +40,16 @@ export const DEFAULT_BUSINESS_CONFIG: SiteBusinessConfig = {
   workingHours: 'Mon – Sat · 8:30 AM – 5:30 PM EAT (Africa/Addis_Ababa)',
   googleBusinessProfileUrl:
     'https://www.google.com/maps/place/Boldfix+Handyman+Services/@9.024739,38.8236771,17z/data=!3m1!4b1!4m6!3m5!1s0xa7a76abfe4376241:0xee24ad5d0f41e3f8!8m2!3d9.024739!4d38.8236771',
-  smsProviderStatus: 'Configurable SMS webhook architecture ready (requires provider API credentials)',
+  smsProviderStatus: '',
   paymentInstructions: {
     telebirrLabel: 'Telebirr Merchant / Wallet',
-    telebirrAccount: 'Configure Telebirr merchant ID or phone in Admin Console',
+    telebirrAccount: 'Shared on your official ETB quotation and invoice',
     cbeBirrLabel: 'CBE Birr',
-    cbeBirrAccount: 'Configure CBE Birr short code / account in Admin Console',
+    cbeBirrAccount: 'Shared on your official ETB quotation and invoice',
     bankTransferLabel: 'Commercial Bank / Local Bank Transfer',
-    bankAccountDetails: 'Configure ETB bank account & branch details in Admin Console',
+    bankAccountDetails: 'Shared on your official ETB quotation and invoice',
     verificationNote:
-      'Submit your payment reference or upload a receipt screenshot below. Payments are marked Verified after our accounts team confirms receipt.',
+      'Submit your payment reference or upload a receipt screenshot after transfer. Payments are marked Verified once our accounts team confirms receipt.',
   },
 };
 
@@ -104,51 +104,6 @@ export const DEFAULT_SERVICE_AREAS: ServiceAreaCity[] = [
 
 export const DEFAULT_PROJECT_SHOWCASES: ProjectShowcaseItem[] = [
   {
-    id: 'tv-mounting-addis',
-    titleEn: 'Flat-Screen TV Bracket Anchoring & Level Mounting',
-    titleAm: 'የግድግዳ ቲቪ ማቆሚያ ብረት እና ቲቪ በሚዛን መስቀል',
-    neighborhood: 'Addis Ababa',
-    city: 'Addis Ababa',
-    serviceCategory: 'TV Mounting & Shelving',
-    summaryEn:
-      'Precision masonry drilling and heavy-duty VESA steel bracket anchoring followed by level flat-screen TV mounting above the media console.',
-    summaryAm:
-      'በግድግዳ ላይ ጠንካራ የቲቪ መስቀያ ብረት በልኬት ከተገጠመ በኋላ ቲቪው በውሃ ልክ (level) እና በንጽህና ተሰቅሏል።',
-    beforeImageUrl: '/src/assets/images/tv_bracket_clean.jpg',
-    afterImageUrl: '/src/assets/images/tv_mounting_finished_1797490301860.jpg',
-    completionDate: '',
-  },
-  {
-    id: 'smart-lock-addis',
-    titleEn: 'Digital Keypad Smart Lock Installation',
-    titleAm: 'ዲጂታል ስማርት የበር ቁልፍ ገጠማ',
-    neighborhood: 'Addis Ababa',
-    city: 'Addis Ababa',
-    serviceCategory: 'Smart Home Installation',
-    summaryEn:
-      'Internal circuit wiring, mortise alignment, and finished digital keypad & fingerprint lock setup on a solid wood entry door.',
-    summaryAm:
-      'የውስጥ ሽቦና ቦርድ ማስተካከያ፣ እንዲሁም ዘመናዊ የጣት አሻራ እና ቁጥር ስማርት ቁልፍ በእንጨት በር ላይ በጥንቃቄ ተገጥሟል።',
-    beforeImageUrl: '/assets/aistudio/photo_39_2026-12-17_00-04-15_fdb18ebd.jpg',
-    afterImageUrl: '/src/assets/images/boldfix_smartlock_enhanced_1797455524167.jpg',
-    completionDate: '',
-  },
-  {
-    id: 'range-hood-addis',
-    titleEn: 'Kitchen Range Hood Wiring & Commissioning',
-    titleAm: 'የማዕድ ቤት የጭስ ማስወጫ (Range Hood) ገጠማ',
-    neighborhood: 'Addis Ababa',
-    city: 'Addis Ababa',
-    serviceCategory: 'Kitchen & Bathroom Maintenance',
-    summaryEn:
-      'Wall mounting, filter latch calibration, electrical connection, and illuminated fan testing for a modern stainless kitchen hood.',
-    summaryAm:
-      'የግድግዳ መስቀያ፣ የማጣሪያ ማስተካከያ፣ የኤሌክትሪክ ግንኙነት እና የመብራትና የሞተር ሙከራ በማዕድ ቤት የጭስ ማስወጫ ላይ ተከናውኗል።',
-    beforeImageUrl: '/src/assets/images/boldfix_kitchen_hood_enhanced_1797455523829.jpg',
-    afterImageUrl: '/src/assets/images/boldfix_hero_enhanced_1797455522375.jpg',
-    completionDate: '',
-  },
-  {
     id: 'wall-art-mounting-addis',
     titleEn: 'Precision Living Room Wall Mounting',
     titleAm: 'የሳሎን ግድግዳ ስዕል በሚዛን መስቀል',
@@ -178,36 +133,6 @@ export const DEFAULT_PROJECT_SHOWCASES: ProjectShowcaseItem[] = [
     afterImageUrl: '/assets/aistudio/photo_16_2026-12-17_00-04-15_bcebe58a.jpg',
     completionDate: '',
   },
-  {
-    id: 'office-repaint-addis',
-    titleEn: 'Office Wall Puttying, Smoothing & Full Repaint',
-    titleAm: 'የቢሮ ግድግዳ ልስን እና ሙሉ የቀለም እድሳት',
-    neighborhood: 'Addis Ababa',
-    city: 'Addis Ababa',
-    serviceCategory: 'Painting & Finishing',
-    summaryEn:
-      'Putty filling of anchor marks and plaster cracks followed by two-coat interior repainting across an active commercial office.',
-    summaryAm:
-      'የግድግዳ ስንጥቆች እና የቆዩ ቀዳዳዎች በፑቲ ተሞልተው ለስለስ ያለ ሙሉ የቢሮ ቀለም እድሳት ተከናውኗል።',
-    beforeImageUrl: '/src/assets/images/office_wall_putty_1797489563603.jpg',
-    afterImageUrl: '/src/assets/images/office_painting_team_1797489565317.jpg',
-    completionDate: '',
-  },
-  {
-    id: 'fluted-wall-cladding-addis',
-    titleEn: 'Fluted Timber Entrance Cladding & Glass Partition',
-    titleAm: 'የመግቢያ ግድግዳ የእንጨት ፓነል እና የመስታወት በር ስራ',
-    neighborhood: 'Addis Ababa',
-    city: 'Addis Ababa',
-    serviceCategory: 'Property Improvement Projects',
-    summaryEn:
-      'Custom timber batten sub-framing transformed with vertical fluted wood slat paneling around a frameless commercial glass entry.',
-    summaryAm:
-      'የእንጨት መዋቅር ዝርጋታ በዘመናዊ የእንጨት ስላት (fluted) ግድግዳ ፓነል እና በመስታወት መግቢያ በር ተሸፍኖ ተጠናቋል።',
-    beforeImageUrl: '/src/assets/images/fluted_wall_framing_1797489589938.jpg',
-    afterImageUrl: '/src/assets/images/fluted_wall_finished_1797489593513.jpg',
-    completionDate: '',
-  },
 ];
 
 export const DEFAULT_MEMBERSHIP_PLANS: MembershipPlanConfig[] = [
@@ -224,7 +149,7 @@ export const DEFAULT_MEMBERSHIP_PLANS: MembershipPlanConfig[] = [
     schedulingPriority: 'Standard scheduled window',
     inspectionIncluded: true,
     supportChannel: 'Customer Portal & WhatsApp support',
-    additionalDiscountNote: 'Admin-configurable member rate on extra visits',
+    additionalDiscountNote: 'Custom member rate on extra visits',
     includedLabor: [
       '4 scheduled maintenance visits per 12-month period',
       'Labor covered for general repairs, fixtures, doors, and mounting',
@@ -241,7 +166,7 @@ export const DEFAULT_MEMBERSHIP_PLANS: MembershipPlanConfig[] = [
     termsAndExclusions: [
       'Major structural renovations and municipal-permitted work require separate specialist quotes.',
       'Replacement hardware and specialty materials are quoted transparently in ETB prior to purchase.',
-      'Exact ETB package pricing is finalized by Boldfix administration.',
+      'Exact ETB package pricing is confirmed in your custom quotation.',
     ],
     recommendedForSize: 'apartment',
   },
@@ -258,7 +183,7 @@ export const DEFAULT_MEMBERSHIP_PLANS: MembershipPlanConfig[] = [
     schedulingPriority: 'Priority scheduling window',
     inspectionIncluded: true,
     supportChannel: 'Dedicated coordinator + Portal & WhatsApp',
-    additionalDiscountNote: 'Admin-configurable member discount on larger projects',
+    additionalDiscountNote: 'Preferred member rate on larger projects',
     includedLabor: [
       '12 scheduled maintenance visits per year (monthly cadence)',
       'Annual pre-Kiremt preventive home walkthrough & seal check',
@@ -275,7 +200,7 @@ export const DEFAULT_MEMBERSHIP_PLANS: MembershipPlanConfig[] = [
     termsAndExclusions: [
       'Unused visits and rollover windows follow the active Boldfix membership terms.',
       'Heavy construction, major roof replacement, and full rewiring are scoped separately.',
-      'Exact ETB package pricing is configurable through the Boldfix Admin Console.',
+      'Exact ETB package pricing is confirmed in your custom quotation.',
     ],
     recommendedForSize: 'medium_home',
   },
@@ -292,7 +217,7 @@ export const DEFAULT_MEMBERSHIP_PLANS: MembershipPlanConfig[] = [
     schedulingPriority: 'Priority same-week scheduling',
     inspectionIncluded: true,
     supportChannel: 'Dedicated coordinator, photo reports & WhatsApp updates',
-    additionalDiscountNote: 'Admin-configurable preferred rates on improvements',
+    additionalDiscountNote: 'Preferred member rate on improvements',
     includedLabor: [
       '24 scheduled maintenance visits per year (bi-weekly cadence)',
       'Bi-annual preventive plumbing, tank, roof drain & hardware audit',
@@ -308,87 +233,11 @@ export const DEFAULT_MEMBERSHIP_PLANS: MembershipPlanConfig[] = [
     termsAndExclusions: [
       'Covers residential maintenance labor within included visit hours.',
       'Third-party specialist permits or architectural materials are quoted transparently in ETB.',
-      'Exact ETB package pricing is set and updated by Boldfix administration.',
+      'Exact ETB package pricing is confirmed in your custom quotation.',
     ],
     recommendedForSize: 'villa_compound',
   },
 ];
-
-export const MEMBERSHIP_PLANS_AM: Record<
-  string,
-  {
-    name: string;
-    audience: string;
-    summary: string;
-    billingCycle: string;
-    schedulingPriority: string;
-    supportChannel: string;
-    additionalDiscountNote: string;
-    includedLabor: string[];
-    termsAndExclusions: string[];
-  }
-> = {
-  'essential-home-care': {
-    name: 'መሰረታዊ የቤት እንክብካቤ',
-    audience: 'አፓርታማዎች፣ ኮንዶሚኒየሞች እና አነስተኛ መኖሪያ ቤቶች',
-    summary: 'በየጊዜው መደበኛ ጥገና እና አንድ የታመነ አድራሻ ለሚፈልጉ ቤተሰቦች የተዘጋጀ።',
-    billingCycle: 'ዓመታዊ',
-    schedulingPriority: 'መደበኛ የቀጠሮ መርሐግብር',
-    supportChannel: 'የደንበኛ ፖርታል እና ዋትስአፕ',
-    additionalDiscountNote: 'ለተጨማሪ ጉብኝቶች በአስተዳዳሪ የሚወሰን የአባልነት ዋጋ',
-    includedLabor: [
-      'በ12 ወራት ውስጥ 4 የተያዙ የጥገና ጉብኝቶች',
-      'ለአጠቃላይ ጥገናዎች፣ ቧንቧ፣ በር እና ግድግዳ ሰቀላ የሰው ኃይል ሽፋን',
-      'በፖርታልዎ ውስጥ የዲጂታል ስራ ዝርዝር እና የቤት ጥገና ታሪክ',
-      'ከግዢ በፊት በደንበኛ የሚጸድቅ ግልጽ የእቃ ዋጋ ግምት',
-    ],
-    termsAndExclusions: [
-      'ዋና የህንጻ ማሻሻያዎች እና የማዘጋጃ ቤት ፈቃድ የሚጠይቁ ስራዎች የተለየ የባለሙያ ግምት ያስፈልጋቸዋል።',
-      'የሚቀየሩ ዕቃዎች ከመገዛታቸው በፊት በኢትዮጵያ ብር (ETB) ግልጽ ዋጋ ይቀርባሉ።',
-      'ትክክለኛ የETB ፓኬጅ ዋጋ በቦልድፊክስ አስተዳደር ይወሰናል።',
-    ],
-  },
-  'complete-home-care': {
-    name: 'ሙሉ የቤት እንክብካቤ',
-    audience: 'የቤተሰብ መኖሪያ ቤቶች እና ባለብዙ መኝታ ቤቶች',
-    summary: 'መደበኛ ወርሃዊ ጉብኝት፣ የቅድመ ጥንቃቄ ፍተሻ እና ቅድሚያ ቀጠሮ ለሚፈልጉ የአዲስ አበባ ቤተሰቦች።',
-    billingCycle: 'ዓመታዊ',
-    schedulingPriority: 'ቅድሚያ የሚሰጠው የቀጠሮ መርሐግብር',
-    supportChannel: 'ልዩ አስተባባሪ + ፖርታል እና ዋትስአፕ',
-    additionalDiscountNote: 'ለትላልቅ ፕሮጀክቶች በአስተዳዳሪ የሚወሰን የአባልነት ቅናሽ',
-    includedLabor: [
-      'በዓመት 12 የተያዙ የጥገና ጉብኝቶች (ወርሃዊ)',
-      'ከክረምት በፊት ዓመታዊ የቅድመ-ጥንቃቄ ፍተሻ እና የዝናብ መከላከያ ማረጋገጫ',
-      'የቤትዎን አቀማመጥ እና መገጣጠሚያዎች የሚያውቅ ቋሚ ባለሙያ',
-      'ለልዩ ባለሙያ ስራዎች ፈጣን የዋጋ ግምት ዝግጅት',
-    ],
-    termsAndExclusions: [
-      'ያልተጠቀሙባቸው ጉብኝቶች በንቁ የቦልድፊክስ አባልነት ደንብ መሰረት ይስተናገዳሉ።',
-      'ከባድ ግንባታ፣ ሙሉ ጣሪያ መቀየር እና ሙሉ የኤሌክትሪክ ዝርጋታ በተለየ ይታያሉ።',
-      'ትክክለኛ የETB ፓኬጅ ዋጋ በቦልድፊክስ አስተዳደር ይዘጋጃል።',
-    ],
-  },
-  'premium-home-care': {
-    name: 'ልዩ የቤት እንክብካቤ',
-    audience: 'ትላልቅ ቪላዎች፣ ግቢዎች እና በዲያስፖራ የሚተዳደሩ ንብረቶች',
-    summary: 'ተደጋጋሚ ጉብኝት፣ የግቢ ፍተሻ እና በፎቶ የተደገፈ የፕሮጀክት ክትትል የሚሰጥ ሙሉ የንብረት እንክብካቤ።',
-    billingCycle: 'ዓመታዊ',
-    schedulingPriority: 'በሳምንቱ ውስጥ ቅድሚያ የሚሰጠው ቀጠሮ',
-    supportChannel: 'ልዩ አስተባባሪ፣ የፎቶ ሪፖርት እና የዋትስአፕ መረጃ',
-    additionalDiscountNote: 'ለማሻሻያ ፕሮጀክቶች በአስተዳዳሪ የሚወሰን ልዩ ዋጋ',
-    includedLabor: [
-      'በዓመት 24 የተያዙ የጥገና ጉብኝቶች (በየሁለት ሳምንቱ)',
-      'በዓመት ሁለት ጊዜ የቧንቧ፣ የውሃ ታንከር፣ የጣሪያ ቦይ እና የቁሳቁስ ፍተሻ',
-      'በውጭ ለሚኖሩ ወይም ስራ ለሚበዛባቸው ባለቤቶች በፎቶ የተደገፈ ሪፖርት',
-      'ለልዩ ኤሌክትሪክ፣ ቀለም እና የእንጨት ስራ አጋሮች የተቀናጀ ክትትል',
-    ],
-    termsAndExclusions: [
-      'በተካተቱ የጉብኝት ሰዓታት ውስጥ የመኖሪያ ቤት የጥገና የሰው ኃይልን ይሸፍናል።',
-      'የሶስተኛ ወገን ልዩ ፈቃዶች ወይም የህንጻ ቁሳቁሶች በግልጽ በETB ይተመናሉ።',
-      'ትክክለኛ የETB ፓኬጅ ዋጋ በቦልድፊክስ አስተዳደር ይወሰናል።',
-    ],
-  },
-};
 
 export const DEFAULT_FAQS = [
   {
@@ -429,42 +278,170 @@ export const DEFAULT_FAQS = [
   },
 ];
 
-export const DEFAULT_FAQS_AM = [
+export interface DefaultReviewItem {
+  id: number;
+  customerName: string;
+  neighborhood: string;
+  city: string;
+  rating: number;
+  content: string;
+  serviceCategory: string;
+  photoUrl: string;
+  isVerified: boolean;
+  published: boolean;
+  createdAt: string;
+}
+
+export const DEFAULT_REVIEWS: DefaultReviewItem[] = [
   {
-    category: 'መጀመር',
-    question: 'ቦልድፊክስን ለመጠቀም የአባልነት ፓኬጅ መመዝገብ አለብኝ?',
-    answer:
-      'አይኖርብዎትም። ለአንድ ጊዜ ነጠላ ጥገና ማዘዝ፣ ነጻ የቤት ግምገማ መጠየቅ ወይም መደበኛ እንክብካቤ ከፈለጉ የቤት እንክብካቤ ፓኬጅ መምረጥ ይችላሉ።',
+    id: 1,
+    customerName: 'Mezmure Bekele',
+    neighborhood: 'Ayat 49',
+    city: 'Addis Ababa',
+    rating: 5,
+    content:
+      'Excellent service! I am very satisfied with the door lock solution provided. The team was professional, friendly, and knowledgeable. They delivered a quick and reliable service, paid attention to every detail, and ensured the lock was working perfectly. Their workmanship and customer service were outstanding. Highly recommended for anyone looking for quality door lock installation and repair.',
+    serviceCategory: 'Doors & Windows',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-11-26T09:00:00.000Z',
   },
   {
-    category: 'መጀመር',
-    question: 'በነጻ የቤት ግምገማ ወቅት ምን ይደረጋል?',
-    answer:
-      'የቦልድፊክስ ባለሙያ ቤትዎን በአካል (ወይም በፎቶ እና ዝርዝር) በመመልከት የሚጠገኑ ነገሮችን ይመዘግባል፣ ጥያቄዎችዎን ይመልሳል፣ እና ያለምንም ግዴታ ግልጽ የኢትዮጵያ ብር (ETB) ግምት ያቀርብልዎታል።',
+    id: 2,
+    customerName: 'Surafel Moges',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content:
+      'Boldfix Handyman Services truly exceeded my expectations! Their service was exceptional, and I was thoroughly impressed with the professionalism and skill demonstrated. Highly recommend them for any home repair needs. 🛠️😊👍💯',
+    serviceCategory: 'TV Mounting & Electrical',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-09-17T09:00:00.000Z',
   },
   {
-    category: 'የስራ ወሰን',
-    question: 'ቦልድፊክስ በቀጥታ የሚሰራቸው እና ከአጋሮች ጋር የሚያቀናጃቸው ስራዎች የትኞቹ ናቸው?',
-    answer:
-      'መደበኛ የቧንቧ፣ የቤት ውስጥ ኤሌክትሪክ፣ የእንጨት ስራ፣ በሮችና መስኮቶች፣ የግድግዳ ጥገና፣ ቀለም፣ ቲቪ መስቀል፣ የቤት ዕቃ መገጣጠም እና የቅድመ ጥንቃቄ ፍተሻዎች በቦልድፊክስ ባለሙያዎች በቀጥታ ይሰራሉ። ከፍተኛ ኃይል ያላቸው ፓነሎች ወይም ትላልቅ የህንጻ ማሻሻያዎች ከተረጋገጡ ልዩ አጋሮች ጋር ይቀናጃሉ።',
+    id: 3,
+    customerName: 'Metasebiya Tadesse',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content:
+      'Boldfix handyman services carried out the replacement of doors and cabinet key work efficiently and delivered the service as required, meeting our expectations to a high standard. We truly appreciate their commitment and the quality of their service.',
+    serviceCategory: 'Doors, Locks & Carpentry',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-02-26T08:00:00.000Z',
   },
   {
-    category: 'ዋጋ እና ክፍያ',
-    question: 'በኢትዮጵያ ዋጋ እና ክፍያ እንዴት ይሰራል?',
-    answer:
-      'ሁሉም የዋጋ ግምቶች እና ደረሰኞች በኢትዮጵያ ብር (ETB) ይቀርባሉ። ደንበኞች በቴሌብር (Telebirr)፣ ሲቢኢ ብር (CBE Birr) ወይም በባንክ ዝውውር ከፍለው የክፍያ ማጣቀሻቸውን ወይም የደረሰኝ ፎቶ በፖርታል ማስገባት ይችላሉ።',
+    id: 4,
+    customerName: 'Yonathan Hintsa',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content:
+      "Excellent service! It's great to find a versatile technician who can fix different appliances in one visit. Saved me so much time—keep up the great work!!",
+    serviceCategory: 'Appliance & General Repairs',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-04-23T09:00:00.000Z',
   },
   {
-    category: 'የአገልግሎት ክልሎች',
-    question: 'ቦልድፊክስ በአሁኑ ጊዜ የትኞቹን አካባቢዎች ያገለግላል?',
-    answer:
-      'ቦልድፊክስ በዋናነት በአዲስ አበባ መኖሪያ ሰፈሮች (ቦሌ፣ ላምበረት፣ ኮተቤ፣ ኦልድ ኤርፖርት፣ ሳርቤት፣ ካዛንቺስ፣ ሲኤምሲ፣ መገናኛ፣ ገርጂ፣ ፒያሳ እና ሌሎች ክፍለ ከተሞች) ያገለግላል፤ ወደ ሌሎች የኢትዮጵያ ከተሞችም ለመስፋፋት ተዘጋጅቷል።',
+    id: 5,
+    customerName: 'Sudays Ahmed',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 4,
+    content:
+      'Great customer service, punctual, and quality work. I received painting services for my office and satisfied. Highly recommended!',
+    serviceCategory: 'Office Painting',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-02-05T09:00:00.000Z',
   },
   {
-    category: 'ታማኝነት እና ጥራት',
-    question: 'ቦልድፊክስ የጥራት እና የባለሙያ ተጠያቂነትን እንዴት ይቆጣጠራል?',
-    answer:
-      'እያንዳንዱ ጥያቄ በግልጽ የስራ ወሰን፣ በተመደበ ባለሙያ ክትትል፣ በፎቶ ማስረጃ እና በተቆጣጣሪ ክትትል በደንበኛ ፖርታልዎ ይመዘገባል።',
+    id: 6,
+    customerName: 'Ben Lemma',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content: 'punctual and friendly. Recommend 100%',
+    serviceCategory: 'General Home Maintenance',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-06-11T09:00:00.000Z',
+  },
+  {
+    id: 7,
+    customerName: 'Yordanos Mirache',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content:
+      'Bolfix was so fast and goo a d fare . this was what I always wanted thank u so much. Keep it up 👍 👍 👍',
+    serviceCategory: 'General Home Maintenance',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-02-26T09:00:00.000Z',
+  },
+  {
+    id: 8,
+    customerName: 'Shewaye Lulu',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content: 'I appreciate your all in one kind of service provision. KEEP IT UP',
+    serviceCategory: 'General Home Maintenance',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-07-30T09:00:00.000Z',
+  },
+  {
+    id: 9,
+    customerName: 'Adane Letta',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content: 'Keep going the good work.',
+    serviceCategory: 'Plumbing',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-08-06T09:00:00.000Z',
+  },
+  {
+    id: 10,
+    customerName: 'bamlak si',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content:
+      'They are fast and quick and they have quality work, but they need to work a little bit on their reception.And workers , communication , sometimes that have a problem',
+    serviceCategory: 'General Handyman Service',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-12-20T09:00:00.000Z',
+  },
+  {
+    id: 11,
+    customerName: 'mahlet alemu',
+    neighborhood: 'Addis Ababa',
+    city: 'Addis Ababa',
+    rating: 5,
+    content: '',
+    serviceCategory: 'Smart Lock Installation',
+    photoUrl: '',
+    isVerified: true,
+    published: true,
+    createdAt: '2026-07-30T08:00:00.000Z',
   },
 ];
 

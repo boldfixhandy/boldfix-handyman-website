@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
 import { checkServiceAvailability } from '../utils/boldfixLogic.ts';
+import { AppLink } from '../components/AppLink.tsx';
 
 export function ServiceAreasPage() {
-  const { navigate, siteData, language, t } = useApp();
+  const { siteData, language, t } = useApp();
   const { serviceAreas } = siteData;
 
   const [city, setCity] = useState(serviceAreas[0]?.city || 'Addis Ababa');
@@ -82,21 +83,19 @@ export function ServiceAreasPage() {
             <p className="text-sm font-semibold text-[#0B1F3A]">{result.headline}</p>
             <p className="text-xs text-[#0F1B2D]/75 mt-0.5">{result.detail}</p>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              navigate('/book', {
-                city: result.city,
-                neighborhood: result.neighborhood,
-                serviceType: result.available ? 'assessment' : 'individual',
-              })
-            }
+          <AppLink
+            to="/book/"
+            prefill={{
+              city: result.city,
+              neighborhood: result.neighborhood,
+              serviceType: result.available ? 'assessment' : 'individual',
+            }}
             className="px-5 py-2.5 rounded-full bg-[#0B1F3A] text-white text-xs font-semibold shrink-0"
           >
             {result.available
               ? t.serviceAreasPage.bookNeighborhood
               : t.serviceAreasPage.registerInterest}
-          </button>
+          </AppLink>
         </div>
       </div>
 
@@ -119,21 +118,19 @@ export function ServiceAreasPage() {
                     {n.subCity} {t.serviceAreasPage.subCitySuffix}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate('/book', {
-                      city: c.city,
-                      neighborhood: n.name,
-                      serviceType: 'assessment',
-                    })
-                  }
+                <AppLink
+                  to="/book/"
+                  prefill={{
+                    city: c.city,
+                    neighborhood: n.name,
+                    serviceType: 'assessment',
+                  }}
                   className="text-xs font-semibold text-[#0B1F3A] hover:underline whitespace-nowrap"
                 >
                   {n.status === 'active'
                     ? t.serviceAreasPage.activeBook
                     : t.serviceAreasPage.scheduledBook}
-                </button>
+                </AppLink>
               </div>
             ))}
           </div>

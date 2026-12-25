@@ -39,16 +39,23 @@ export function TrustedClientsSection({ compact = false }: { compact?: boolean }
               key={client.id}
               className="rounded-2xl bg-white border border-[#0F1B2D]/10 px-5 py-5 flex flex-col items-center justify-center gap-2.5 min-h-[112px] shadow-[0_1px_2px_rgba(15,27,45,0.03)] hover:border-[#0B1F3A]/25 transition-colors"
             >
-              <img
-                src={resolveAssetUrl(client.logoPath)}
-                alt={client.name}
-                title={client.name}
-                loading="eager"
-                decoding="async"
-                className={`w-auto max-w-full object-contain ${client.imgClassName || 'max-h-12'} ${
-                  client.invert ? 'invert' : ''
-                }`}
-              />
+              <picture className="flex items-center justify-center">
+                {client.webpPath && (
+                  <source type="image/webp" srcSet={resolveAssetUrl(client.webpPath)} />
+                )}
+                <img
+                  src={resolveAssetUrl(client.logoPath)}
+                  alt={client.name}
+                  title={client.name}
+                  width={client.width}
+                  height={client.height}
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-auto max-w-full object-contain ${client.imgClassName || 'max-h-12'} ${
+                    client.invert ? 'invert' : ''
+                  }`}
+                />
+              </picture>
               {client.showCaptionBelow ? (
                 <span className="text-[11px] font-semibold text-[#0F1B2D]/85 text-center leading-tight">
                   {client.shortLabel}

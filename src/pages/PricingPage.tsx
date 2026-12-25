@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Check, Sliders } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
-import { MEMBERSHIP_PLANS_AM } from '../data/defaultSiteConfig.ts';
 import {
   formatEtb,
   recommendMembershipPlan,
   type RecommendationInput,
 } from '../utils/boldfixLogic.ts';
+import { AppLink } from '../components/AppLink.tsx';
 
 export function PricingPage() {
-  const { navigate, siteData, language, t } = useApp();
+  const { siteData, language, t, amLocale } = useApp();
   const { membershipPlans } = siteData;
 
   const [recInput, setRecInput] = useState<RecommendationInput>({
@@ -31,11 +31,11 @@ export function PricingPage() {
   );
 
   const recommendedDisplayName = useMemo(() => {
-    if (language === 'am' && recommendation.recommendedPlanId) {
-      return MEMBERSHIP_PLANS_AM[recommendation.recommendedPlanId]?.name || recommendation.recommendedPlanName;
+    if (language === 'am' && amLocale && recommendation.recommendedPlanId) {
+      return amLocale.plansAm[recommendation.recommendedPlanId]?.name || recommendation.recommendedPlanName;
     }
     return recommendation.recommendedPlanName;
-  }, [language, recommendation]);
+  }, [language, amLocale, recommendation]);
 
   return (
     <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12 lg:py-16 space-y-16">
@@ -58,26 +58,26 @@ export function PricingPage() {
           <p className="text-xs font-semibold text-[#0B1F3A]/70">{t.pricingPage.opt1Tag}</p>
           <h2 className="font-serif text-2xl text-[#0F1B2D]">{t.pricingPage.opt1Title}</h2>
           <p className="text-sm text-[#0F1B2D]/75 leading-relaxed">{t.pricingPage.opt1Body}</p>
-          <button
-            type="button"
-            onClick={() => navigate('/book', { serviceType: 'individual' })}
-            className="mt-2 px-5 py-2.5 rounded-full border border-[#0B1F3A]/25 text-xs font-semibold text-[#0B1F3A] hover:bg-[#F1EDE4]"
+          <AppLink
+            to="/book/"
+            prefill={{ serviceType: 'individual' }}
+            className="inline-block mt-2 px-5 py-2.5 rounded-full border border-[#0B1F3A]/25 text-xs font-semibold text-[#0B1F3A] hover:bg-[#F1EDE4]"
           >
             {t.pricingPage.opt1Btn}
-          </button>
+          </AppLink>
         </div>
 
         <div className="rounded-2xl bg-[#F3EFE6] border border-[#0F1B2D]/12 p-7 space-y-3">
           <p className="text-xs font-semibold text-[#B45309]">{t.pricingPage.opt2Tag}</p>
           <h2 className="font-serif text-2xl text-[#0F1B2D]">{t.pricingPage.opt2Title}</h2>
           <p className="text-sm text-[#0F1B2D]/75 leading-relaxed">{t.pricingPage.opt2Body}</p>
-          <button
-            type="button"
-            onClick={() => navigate('/book', { serviceType: 'assessment' })}
-            className="mt-2 px-5 py-2.5 rounded-full bg-[#0B1F3A] text-white text-xs font-semibold hover:bg-[#15325B]"
+          <AppLink
+            to="/book/"
+            prefill={{ serviceType: 'assessment' }}
+            className="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#0B1F3A] text-white text-xs font-semibold hover:bg-[#15325B]"
           >
             {t.pricingPage.opt2Btn}
-          </button>
+          </AppLink>
         </div>
       </div>
 
@@ -212,19 +212,17 @@ export function PricingPage() {
             <p className="text-xs font-semibold text-[#F5820D]">{t.pricingPage.recBadge}</p>
             <h3 className="font-serif text-2xl">{recommendedDisplayName}</h3>
             <p className="text-sm text-[#F9F7F2]/85 leading-relaxed">{recommendation.rationale}</p>
-            <button
-              type="button"
-              onClick={() =>
-                navigate('/book', {
-                  serviceType:
-                    recommendation.recommendedMode === 'membership' ? 'membership' : 'individual',
-                  planName: recommendedPlanCanonical?.name || recommendation.recommendedPlanName,
-                })
-              }
-              className="w-full py-3 rounded-full bg-[#F9F7F2] text-[#0B1F3A] hover:bg-[#EAE3D5] text-sm font-semibold transition-colors"
+            <AppLink
+              to="/book/"
+              prefill={{
+                serviceType:
+                  recommendation.recommendedMode === 'membership' ? 'membership' : 'individual',
+                planName: recommendedPlanCanonical?.name || recommendation.recommendedPlanName,
+              }}
+              className="block w-full text-center py-3 rounded-full bg-[#F9F7F2] text-[#0B1F3A] hover:bg-[#EAE3D5] text-sm font-semibold transition-colors"
             >
               {t.pricingPage.proceedWith(recommendedDisplayName)}
-            </button>
+            </AppLink>
           </div>
         </div>
       </section>
@@ -232,7 +230,8 @@ export function PricingPage() {
       {/* Plan Cards */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {membershipPlans.map((plan, idx) => {
-          const amPlan = language === 'am' ? MEMBERSHIP_PLANS_AM[plan.id] : undefined;
+          const amPlan =
+            language === 'am' && amLocale ? amLocale.plansAm[plan.id] : undefined;
           const planName = amPlan ? amPlan.name : plan.name;
           const audience = amPlan ? amPlan.audience : plan.audience;
           const billingCycle = amPlan ? amPlan.billingCycle : plan.billingCycle;
@@ -310,19 +309,17 @@ export function PricingPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  navigate('/book', { serviceType: 'membership', planName: plan.name })
-                }
-                className={`w-full py-3 rounded-full text-sm font-semibold transition-colors ${
+              <AppLink
+                to="/book/"
+                prefill={{ serviceType: 'membership', planName: plan.name }}
+                className={`block w-full text-center py-3 rounded-full text-sm font-semibold transition-colors ${
                   idx === 1
                     ? 'bg-[#F9F7F2] text-[#0B1F3A] hover:bg-[#EAE3D5]'
                     : 'bg-[#0B1F3A] text-white hover:bg-[#15325B]'
                 }`}
               >
                 {t.pricingPage.enquirePlan(planName)}
-              </button>
+              </AppLink>
             </div>
           );
         })}
@@ -337,7 +334,7 @@ export function PricingPage() {
               <tr>
                 <th className="py-3.5 px-5 font-semibold">{t.pricingPage.featureCol}</th>
                 {membershipPlans.map((p) => {
-                  const am = language === 'am' ? MEMBERSHIP_PLANS_AM[p.id] : undefined;
+                  const am = language === 'am' && amLocale ? amLocale.plansAm[p.id] : undefined;
                   return (
                     <th key={p.id} className="py-3.5 px-5 font-semibold">
                       {am ? am.name : p.name}
@@ -378,7 +375,7 @@ export function PricingPage() {
               <tr>
                 <td className="py-3.5 px-5 font-medium">{t.pricingPage.rows.priority}</td>
                 {membershipPlans.map((p) => {
-                  const am = language === 'am' ? MEMBERSHIP_PLANS_AM[p.id] : undefined;
+                  const am = language === 'am' && amLocale ? amLocale.plansAm[p.id] : undefined;
                   return (
                     <td key={p.id} className="py-3.5 px-5">
                       {am ? am.schedulingPriority : p.schedulingPriority}
@@ -399,7 +396,7 @@ export function PricingPage() {
               <tr>
                 <td className="py-3.5 px-5 font-medium">{t.pricingPage.rows.support}</td>
                 {membershipPlans.map((p) => {
-                  const am = language === 'am' ? MEMBERSHIP_PLANS_AM[p.id] : undefined;
+                  const am = language === 'am' && amLocale ? amLocale.plansAm[p.id] : undefined;
                   return (
                     <td key={p.id} className="py-3.5 px-5">
                       {am ? am.supportChannel : p.supportChannel}
@@ -410,7 +407,7 @@ export function PricingPage() {
               <tr>
                 <td className="py-3.5 px-5 font-medium">{t.pricingPage.rows.additionalWork}</td>
                 {membershipPlans.map((p) => {
-                  const am = language === 'am' ? MEMBERSHIP_PLANS_AM[p.id] : undefined;
+                  const am = language === 'am' && amLocale ? amLocale.plansAm[p.id] : undefined;
                   return (
                     <td key={p.id} className="py-3.5 px-5">
                       {am ? am.additionalDiscountNote : p.additionalDiscountNote}

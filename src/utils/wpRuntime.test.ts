@@ -6,11 +6,13 @@ import {
   getWpHeaders,
   isHashRouting,
   isWordPressMode,
+  localizeRoute,
   normalizeRoute,
   resolveApiUrl,
   resolveAssetUrl,
+  stripLangPrefix,
   type BoldfixWpConfig,
-} from './wpRuntime';
+} from './wpRuntime.ts';
 
 const wpConfig: BoldfixWpConfig = {
   mode: 'wordpress',
@@ -18,7 +20,7 @@ const wpConfig: BoldfixWpConfig = {
   assetBaseUrl: 'https://boldfix.et/wp-content/plugins/boldfix-handyman/dist/',
   restBaseUrl: 'https://boldfix.et/wp-json/boldfix/v1/',
   nonce: 'wp_nonce_12345',
-  initialRoute: '/services',
+  initialRoute: '/services/',
   isWpAdmin: true,
 };
 
@@ -74,10 +76,27 @@ test('getWpHeaders injects X-WP-Nonce only in WordPress mode', () => {
   assert.deepEqual(getWpHeaders(wpConfig), { 'X-WP-Nonce': 'wp_nonce_12345' });
 });
 
-test('getInitialRoute respects hash, shortcode attribute, wpConfig, and standalone pathname', () => {
-  assert.equal(normalizeRoute('#/services/plumbing/'), '/services/plumbing');
+test('normalizeRoute enforces trailing slashes on routes and leaves file paths alone', () => {
+  assert.equal(normalizeRoute('/'), '/');
+  assert.equal(normalizeRoute('#/services/plumbing'), '/services/plumbing/');
+  assert.equal(normalizeRoute('/services/plumbing/'), '/services/plumbing/');
+  assert.equal(normalizeRoute('/site-data.json'), '/site-data.json');
+  assert.equal(normalizeRoute('/services?tab=all'), '/services/');
+});
 
-  // Hash always takes precedence for shared links
+test('stripLangPrefix and localizeRoute map between EN and /am/ routes accurately', () => {
+  assert.deepEqual(stripLangPrefix('/'), { lang: 'en', baseRoute: '/' });
+  assert.deepEqual(stripLangPrefix('/am/'), { lang: 'am', baseRoute: '/' });
+  assert.deepEqual(stripLangPrefix('/am/services/plumbing'), {
+    lang: 'am',
+    baseRoute: '/services/plumbing/',
+  });
+  assert.equal(localizeRoute('/', 'am'), '/am/');
+  assert.equal(localizeRoute('/services/plumbing', 'am'), '/am/services/plumbing/');
+  assert.equal(localizeRoute('/am/services/plumbing/', 'en'), '/services/plumbing/');
+});
+
+test('getInitialRoute respects hash, shortcode attribute, wpConfig, and standalone pathname', () => {
   assert.equal(
     getInitialRoute({
       wpConfig,
@@ -85,10 +104,9 @@ test('getInitialRoute respects hash, shortcode attribute, wpConfig, and standalo
       pathname: '/home-maintenance/',
       hash: '#/pricing',
     }),
-    '/pricing',
+    '/pricing/',
   );
 
-  // Shortcode data-initial-route takes precedence over WP permalink pathname
   assert.equal(
     getInitialRoute({
       wpConfig,
@@ -96,10 +114,9 @@ test('getInitialRoute respects hash, shortcode attribute, wpConfig, and standalo
       pathname: '/book-handyman/',
       hash: '',
     }),
-    '/book',
+    '/book/',
   );
 
-  // WP mode without attr/hash defaults to wpConfig.initialRoute or '/' instead of WP permalink
   assert.equal(
     getInitialRoute({
       wpConfig: { mode: 'wordpress', routing: 'hash' },
@@ -110,7 +127,6 @@ test('getInitialRoute respects hash, shortcode attribute, wpConfig, and standalo
     '/',
   );
 
-  // Standalone mode reads normal pathname
   assert.equal(
     getInitialRoute({
       wpConfig: null,
@@ -118,18 +134,18 @@ test('getInitialRoute respects hash, shortcode attribute, wpConfig, and standalo
       pathname: '/services/electrical',
       hash: '',
     }),
-    '/services/electrical',
+    '/services/electrical/',
   );
 });
 
-test('formatBrowserUrl builds clean history URLs in standalone and hash URLs in WordPress mode', () => {
+test('formatBrowserUrl builds trailing-slash history URLs in standalone and hash URLs in WordPress mode', () => {
   assert.equal(
     formatBrowserUrl('/services/plumbing', {
       hashRouting: false,
       pathname: '/',
       search: '',
     }),
-    '/services/plumbing',
+    '/services/plumbing/',
   );
   assert.equal(
     formatBrowserUrl('/services/plumbing', {
@@ -137,6 +153,6 @@ test('formatBrowserUrl builds clean history URLs in standalone and hash URLs in 
       pathname: '/boldfix-home/',
       search: '?lang=am',
     }),
-    '/boldfix-home/?lang=am#/services/plumbing',
+    '/boldfix-home/?lang=am#/services/plumbing/',
   );
 });

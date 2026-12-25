@@ -5,7 +5,7 @@ import { buildWhatsAppUrl, isValidEthiopianPhone } from '../utils/boldfixLogic.t
 import { getWpHeaders, resolveApiUrl } from '../utils/wpRuntime.ts';
 
 export function ContactPage() {
-  const { siteData, t } = useApp();
+  const { siteData, language, t } = useApp();
   const { business } = siteData;
 
   const [name, setName] = useState('');
@@ -13,13 +13,31 @@ export function ContactPage() {
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
+  const displayAddress =
+    language === 'am'
+      ? 'ወሰን መንገድ፣ ላምበረት፣ አዲስ አበባ 1000፣ ኢትዮጵያ (2RFF+VF)'
+      : business.officeAddress;
+  const displayHours =
+    language === 'am'
+      ? 'ሰኞ – ቅዳሜ · ከጠዋቱ 2:30 – ከሰዓት 11:30 (የኢትዮጵያ ሰዓት አቆጣጠር) / 8:30 AM – 5:30 PM EAT'
+      : business.workingHours;
+
   const displaySubject = subject ?? t.contactPage.defaultTopic;
 
   const whatsappHref = buildWhatsAppUrl(business.whatsappNumber, {
+    templatePrefix: business.whatsappDefaultMessage,
+  });
+
+  const fallbackWhatsappHref = buildWhatsAppUrl(business.whatsappNumber, {
+    customerName: name.trim() || undefined,
+    serviceSummary: message.trim()
+      ? `${displaySubject}: ${message.trim().slice(0, 300)}`
+      : displaySubject,
     templatePrefix: business.whatsappDefaultMessage,
   });
 
@@ -47,16 +65,16 @@ export function ContactPage() {
           'Content-Type': 'application/json',
           ...getWpHeaders(),
         },
-        body: JSON.stringify({ name, phone, email, subject: displaySubject, message }),
+        body: JSON.stringify({ name, phone, email, subject: displaySubject, message, website }),
       });
       const rawText = await res.text();
-      let json: { error?: string } = {};
+      let json: { error?: string; contact?: { id?: number | string } } = {};
       try {
         json = JSON.parse(rawText);
       } catch {
         // Non-JSON response on static hosting
       }
-      if (!res.ok) {
+      if (!res.ok || !json.contact?.id) {
         setError(
           json.error ||
             (res.status === 404 || res.status === 405 ? t.contactPage.netErr : t.contactPage.sendErr),
@@ -90,7 +108,7 @@ export function ContactPage() {
             <div className="space-y-4 text-sm text-[#F9F7F2]/85">
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-[#F5820D] mt-1 shrink-0" aria-hidden="true" />
-                <span>{business.officeAddress}</span>
+                <span>{displayAddress}</span>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-[#F5820D] shrink-0" aria-hidden="true" />
@@ -102,7 +120,7 @@ export function ContactPage() {
               </div>
               <div className="flex items-start gap-3">
                 <Clock className="w-4 h-4 text-[#F5820D] mt-1 shrink-0" aria-hidden="true" />
-                <span>{business.workingHours}</span>
+                <span>{displayHours}</span>
               </div>
             </div>
 
@@ -160,9 +178,29 @@ export function ContactPage() {
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800"
+                  className="rounded-xl bg-red-50 border border-red-200 px-4 py-3.5 text-sm text-red-900 space-y-3"
                 >
-                  {error}
+                  <p>{error}</p>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {fallbackWhatsappHref && (
+                      <a
+                        href={fallbackWhatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B1F3A] text-white text-xs font-semibold hover:bg-[#15325B]"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{t.contactPage.whatsappBtn}</span>
+                      </a>
+                    )}
+                    <a
+                      href={`tel:${business.whatsappNumber}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#0B1F3A]/25 text-[#0B1F3A] text-xs font-semibold hover:bg-[#F9F7F2]"
+                    >
+                      <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{business.phoneDisplay}</span>
+                    </a>
+                  </div>
                 </div>
               )}
 
@@ -237,6 +275,23 @@ export function ContactPage() {
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={t.contactPage.messagePlaceholder}
                   className="w-full p-3.5 rounded-xl border border-[#0F1B2D]/15 bg-[#F9F7F2] text-sm"
+                />
+              </div>
+
+              {/* Hidden honeypot field for automated bot detection */}
+              <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-px w-px overflow-hidden"
+              >
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
                 />
               </div>
 

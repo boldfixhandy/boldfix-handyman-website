@@ -1,48 +1,37 @@
 import { Check, ClipboardList, FileCheck2, MessageSquare, UserCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext.tsx';
-import { SafeImage } from '../components/SafeImage.tsx';
+import { AppLink } from '../components/AppLink.tsx';
 
 export function HowItWorksPage() {
-  const { navigate, t } = useApp();
+  const { t } = useApp();
   const stepIcons = [ClipboardList, FileCheck2, UserCheck];
 
   return (
     <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-12 lg:py-16 space-y-16">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div className="lg:col-span-6 space-y-5">
-          <p className="text-xs font-semibold tracking-wide text-[#B45309]">
-            {t.howItWorksPage.eyebrow}
-          </p>
-          <h1 className="font-serif text-[clamp(2.2rem,3.8vw,3.4rem)] leading-[1.08] text-[#0F1B2D]">
-            {t.howItWorksPage.title}
-          </h1>
-          <p className="text-base sm:text-lg text-[#0F1B2D]/75 leading-relaxed">
-            {t.howItWorksPage.sub}
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => navigate('/book', { serviceType: 'assessment' })}
-              className="px-6 py-3.5 rounded-full bg-[#0B1F3A] text-[#F9F7F2] hover:bg-[#15325B] text-sm font-semibold transition-colors"
-            >
-              {t.howItWorksPage.primaryCta}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/pricing')}
-              className="px-6 py-3.5 rounded-full border border-[#0B1F3A]/25 bg-white text-[#0B1F3A] hover:bg-[#F1EDE4] text-sm font-semibold transition-colors"
-            >
-              {t.howItWorksPage.secondaryCta}
-            </button>
-          </div>
-        </div>
-        <div className="lg:col-span-6">
-          <SafeImage
-            src="/src/assets/images/boldfix_kitchen_hood_enhanced_1797455523829.jpg"
-            alt="Boldfix technician in branded uniform carefully fitting a kitchen range hood"
-            className="rounded-3xl aspect-[4/3] w-full border border-[#0F1B2D]/10"
-            priority
-          />
+      <div className="max-w-3xl space-y-5">
+        <p className="text-xs font-semibold tracking-wide text-[#B45309]">
+          {t.howItWorksPage.eyebrow}
+        </p>
+        <h1 className="font-serif text-[clamp(2.2rem,3.8vw,3.4rem)] leading-[1.08] text-[#0F1B2D]">
+          {t.howItWorksPage.title}
+        </h1>
+        <p className="text-base sm:text-lg text-[#0F1B2D]/75 leading-relaxed">
+          {t.howItWorksPage.sub}
+        </p>
+        <div className="flex flex-wrap gap-3 pt-2">
+          <AppLink
+            to="/book/"
+            prefill={{ serviceType: 'assessment' }}
+            className="px-6 py-3.5 rounded-full bg-[#0B1F3A] text-[#F9F7F2] hover:bg-[#15325B] text-sm font-semibold transition-colors"
+          >
+            {t.howItWorksPage.primaryCta}
+          </AppLink>
+          <AppLink
+            to="/pricing/"
+            className="px-6 py-3.5 rounded-full border border-[#0B1F3A]/25 bg-white text-[#0B1F3A] hover:bg-[#F1EDE4] text-sm font-semibold transition-colors"
+          >
+            {t.howItWorksPage.secondaryCta}
+          </AppLink>
         </div>
       </div>
 
@@ -105,13 +94,12 @@ export function HowItWorksPage() {
             <p className="text-sm text-[#0F1B2D]/70">{t.howItWorksPage.bottomSub}</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/contact')}
+        <AppLink
+          to="/contact/"
           className="px-5 py-2.5 rounded-full bg-[#0B1F3A] text-white text-sm font-semibold whitespace-nowrap"
         >
           {t.howItWorksPage.bottomBtn}
-        </button>
+        </AppLink>
       </div>
     </div>
   );
