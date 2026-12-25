@@ -32,7 +32,8 @@ jobs:
       - name: Build & prerender static Plesk output
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://boldfix.et' }}
-          PLESK_NODE_BACKEND: 'true'
+          PLESK_NODE_BACKEND: ${{ vars.PLESK_NODE_BACKEND || 'false' }}
+          VITE_BOOKING_API_URL: ${{ vars.VITE_BOOKING_API_URL || '' }}
         run: npm run build:plesk
 
       - name: Upload built dist artifact

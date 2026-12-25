@@ -212,8 +212,17 @@ export function BookPage() {
         website,
       };
 
+      const externalBookingUrl = (import.meta.env.VITE_BOOKING_API_URL || '').trim();
       let res: Response;
-      if (authUser) {
+      if (externalBookingUrl) {
+        res = await fetch(externalBookingUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+      } else if (authUser) {
         const { authFetch } = await import('../lib/firebase.ts');
         res = await authFetch('/api/enquiries', {
           method: 'POST',
