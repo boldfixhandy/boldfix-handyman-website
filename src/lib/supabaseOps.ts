@@ -242,6 +242,8 @@ function buildHeaders(serviceRoleKey: string, extra?: Record<string, string>): R
     apikey: serviceRoleKey,
     Authorization: `Bearer ${serviceRoleKey}`,
     'Content-Type': 'application/json',
+    'Accept-Profile': 'public',
+    'Content-Profile': 'public',
     ...extra,
   };
 }

@@ -222,6 +222,8 @@ Deno.serve(async (req: Request) => {
     apikey: serviceRoleKey,
     Authorization: `Bearer ${serviceRoleKey}`,
     'Content-Type': 'application/json',
+    'Accept-Profile': 'public',
+    'Content-Profile': 'public',
     ...extra,
   });
 
@@ -238,7 +240,8 @@ Deno.serve(async (req: Request) => {
       signal: AbortSignal.timeout(10000),
     });
     if (!lookupRes.ok) {
-      throw new Error(`Customer lookup failed (${lookupRes.status})`);
+      const errText = await lookupRes.text();
+      throw new Error(`Customer lookup failed (${lookupRes.status}) on ${supabaseUrl}: ${errText.slice(0, 300)}`);
     }
     const existingRows = (await lookupRes.json()) as Array<{ id?: string }>;
     let customerId = existingRows?.[0]?.id ? String(existingRows[0].id) : '';
@@ -262,7 +265,8 @@ Deno.serve(async (req: Request) => {
         signal: AbortSignal.timeout(10000),
       });
       if (!createCustRes.ok) {
-        throw new Error(`Customer insert failed (${createCustRes.status})`);
+        const errText = await createCustRes.text();
+        throw new Error(`Customer insert failed (${createCustRes.status}): ${errText.slice(0, 300)}`);
       }
       const insertedCust = (await createCustRes.json()) as Array<{ id?: string }>;
       customerId = insertedCust?.[0]?.id ? String(insertedCust[0].id) : '';
@@ -305,7 +309,8 @@ Deno.serve(async (req: Request) => {
       signal: AbortSignal.timeout(10000),
     });
     if (!createReqRes.ok) {
-      throw new Error(`Work request insert failed (${createReqRes.status})`);
+      const errText = await createReqRes.text();
+      throw new Error(`Work request insert failed (${createReqRes.status}): ${errText.slice(0, 300)}`);
     }
     const insertedReq = (await createReqRes.json()) as Array<{ id?: string; request_code?: string }>;
     const workRequestId = insertedReq?.[0]?.id ? String(insertedReq[0].id) : '';
