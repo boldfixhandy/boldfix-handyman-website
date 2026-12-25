@@ -1,4 +1,2 @@
-// Plesk / Phusion Passenger entry point (keeps server.ts in the same Node.js process)
-import 'tsx/esm';
-
-await import('./server.ts');
+// Plesk / Phusion Passenger entry point (compiled JS, no tsx hook, no top-level await)
+import './server.mjs';

@@ -8,6 +8,7 @@
     "start": "tsx server.ts",
     "build": "vite build && tsx scripts/prerender.tsx",
     "build:plesk": "vite build && tsx scripts/prerender.tsx",
+    "build:server": "esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=server.mjs",
     "build:wp": "node scripts/build-wordpress-plugin.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
